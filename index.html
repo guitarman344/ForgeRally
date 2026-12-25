@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Forge Rally</title>
+<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: tre giri contro cinque avversari tra canyon, bosco, neve e campagna. Si sceglie fra tre auto e tre difficoltà, si derapa per caricare il boost e si usano potenziamenti. Tastiera, gamepad o touch su telefono, regolazioni della guida, replay con riprese da TV, grafica 3D moderna con riflessi e pozzanghere.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Vista di gioco"></canvas>
+
+<canvas id="hud" aria-label="Strumenti di gara"></canvas>
+
+<div id="touch" hidden>
+  <div id="wheel" aria-label="Sterzo"><i></i><b>◀</b><b>▶</b></div>
+  <div id="pedals"><div data-k="item" class="empty"><canvas width="96" height="96"></canvas></div><div data-k="boost">Boost</div><div data-k="hand">Derapa</div><div data-k="brake">Freno</div><div data-k="gas">Gas</div></div>
+</div>
+<button id="pauseBtn" aria-label="Pausa" hidden><i></i><i></i></button>
+
+<main id="title">
+  <h1><span>Forge</span> <span>Rally</span></h1>
+  <button id="music1">Musica: sì</button>
+  <div id="menu">
+    <div id="cars" role="group" aria-label="Scegli l'auto"></div>
+    <div id="opts">
+      <div id="levels" role="group" aria-label="Difficoltà"></div>
+      <button id="go" disabled>Caricamento…</button>
+      <div class="row"><button id="free" class="alt" disabled>Giro libero</button><button id="helpBtn" class="alt">Come si gioca</button></div>
+      <p id="fail" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="help" class="panel" hidden aria-label="Come si gioca">
+  <h2>Come si gioca</h2>
+  <p>Tre giri contro cinque avversari. Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica.</p>
+  <div class="cols">
+    <dl class="tc"><div><dt>Pollice sinistro</dt><dd>sterzo, scorrendo ai lati</dd></div><div><dt>Gas</dt><dd>accelera</dd></div><div><dt>Freno</dt><dd>frena e va indietro</dd></div><div><dt>Derapa</dt><dd>gas e freno a mano insieme</dd></div><div><dt>Boost</dt><dd>gas e boost insieme</dd></div><div><dt>Riquadro in alto</dt><dd>usa il potenziamento</dd></div></dl>
+    <dl class="kb"><div><dt>WASD o frecce</dt><dd>guida</dd></div><div><dt>Spazio</dt><dd>freno a mano</dd></div><div><dt>Maiuscolo</dt><dd>boost</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>Esc</dt><dd>pausa</dd></div><div><dt>T</dt><dd>regolazioni</dd></div><div><dt>M</dt><dd>audio</dd></div></dl>
+    <ul id="items"></ul>
+  </div>
+  <p><span class="kb">Gamepad: grilletti per gas e freno, A freno a mano, B boost, X potenziamento, Y torna in pista. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso.</p>
+  <button id="helpClose">Chiudi</button>
+</section>
+
+<section id="results" class="panel" hidden aria-label="Risultati">
+  <h2 id="place"></h2>
+  <table><thead><tr><th>Pos.</th><th>Pilota</th><th>Auto</th><th>Tempo</th><th>Giro migliore</th></tr></thead><tbody id="rows"></tbody></table>
+  <p id="recap"></p>
+  <div class="row"><button id="again">Ancora</button><button id="replay1" class="alt">Replay</button><button id="menuBtn2" class="alt">Menu</button></div>
+</section>
+
+<div id="pause" hidden><h2>Pausa</h2><button id="resume">Riprendi</button><button id="back" class="alt">Torna in pista</button><button id="replay2" class="alt">Replay</button><button id="restart" class="alt">Ricomincia</button><button id="menuBtn" class="alt">Menu</button><button id="sound" class="alt">Audio: sì</button><button id="music2" class="alt">Musica: sì</button><button id="mute" class="alt tc">Non senti nulla?</button></div>
+
+<section id="ears" class="panel" hidden aria-label="Prova dei suoni">
+  <h2>Prova suoni</h2>
+  <p>Alza il volume e tocca i tre tasti. Ogni tasto suona tre note. Poi premi "Lo sento" accanto a quello che senti meglio.</p>
+  <div class="ear"><button data-t="1" class="alt">Suono 1</button><button data-ok="1">Lo sento</button></div>
+  <div class="ear"><button data-t="2" class="alt">Suono 2</button><button data-ok="2">Lo sento</button></div>
+  <div class="ear"><button data-t="3" class="alt">Suono 3</button><button data-ok="3">Lo sento</button></div>
+  <p id="earMsg" role="status"></p>
+  <button id="earsClose">Chiudi</button>
+</section>
+
+<section id="tv" hidden aria-label="Replay">
+  <div id="tvBug"><b>Replay</b><span id="tvLap"></span><em id="tvSlowmo" hidden>Rallentatore</em></div>
+  <ol id="tvTower" aria-label="Classifica"></ol>
+  <div id="tvWhat" hidden></div>
+  <div id="tvLower"><b id="tvName"></b><span id="tvCar"></span><strong><i id="tvKmh"></i> km/h</strong></div>
+  <div id="tvBar">
+    <button id="tvPlay" aria-label="Ferma">❚❚</button><button id="tvBack" aria-label="Indietro di 5 secondi">−5</button>
+    <input id="tvSeek" type="range" min="0" max="1" step="0.05" value="0" aria-label="Punto della gara"><button id="tvFwd" aria-label="Avanti di 5 secondi">+5</button><span id="tvTime"></span>
+    <div><button id="tvCam" title="Cambia telecamera (C)">Regia TV</button><button id="tvWho" title="Cambia pilota (V)">Pilota</button><button id="tvSlow" title="Velocità (S)" aria-label="Velocità">1×</button><button id="tvBest" title="Momenti migliori (B)" aria-pressed="false">Momenti migliori</button><button id="tvExit">Esci</button></div>
+  </div>
+</section>
+<div id="wipe" aria-hidden="true"><b>Forge Rally</b></div>
+
+<button id="tuneBtn" aria-expanded="false" aria-controls="tune" hidden>Regolazioni</button>
+<aside id="tune" hidden aria-label="Regolazioni della guida">
+  <div id="presets"><button data-p="moderna">Forge Rally</button><button data-p="anni90">Anni '90</button></div>
+  <div id="sliders"></div>
+  <div id="gfx" role="group" aria-label="Qualità dell'immagine"><span>Grafica</span><button data-g="auto">Auto</button><button data-g="alta">Alta</button><button data-g="leggera">Leggera</button></div>
+  <button id="autoBrake" class="alt tc"></button>
+  <button id="copy" class="alt">Copia valori</button>
+</aside>
+<script type="module" src="js/main.js" onerror="document.getElementById('go').textContent='Ricarica la pagina'"></script>
+</body>
+</html>

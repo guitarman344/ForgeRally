@@ -1,0 +1,9 @@
+{
+  "name": "forge-rally",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "simula": "node simulazione.mjs 5 x"
+  }
+}
