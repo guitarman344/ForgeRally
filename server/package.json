@@ -1,0 +1,12 @@
+{
+  "name": "forge-rally-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "prova": "node prova.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

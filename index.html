@@ -27,6 +27,7 @@
     <div id="opts">
       <div id="levels" role="group" aria-label="Difficoltà"></div>
       <button id="go" disabled>Caricamento…</button>
+      <button id="multi" class="alt" disabled>Con gli amici</button>
       <div class="row"><button id="free" class="alt" disabled>Giro libero</button><button id="helpBtn" class="alt">Come si gioca</button></div>
       <p id="fail" role="alert"></p>
     </div>
@@ -43,6 +44,24 @@
   </div>
   <p><span class="kb">Gamepad: grilletti per gas e freno, A freno a mano, B boost, X potenziamento, Y torna in pista. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso.</p>
   <button id="helpClose">Chiudi</button>
+</section>
+
+<section id="lobby" class="panel" hidden aria-label="Gara con gli amici">
+  <h2>Con gli amici</h2>
+  <form id="join">
+    <label for="nick">Il tuo nome</label><input type="text" id="nick" maxlength="14" autocomplete="nickname" placeholder="Pilota">
+    <button type="button" id="create">Crea una stanza</button>
+    <label for="code">Hai un codice?</label><div class="enter"><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button id="enter" class="alt">Entra</button></div>
+  </form>
+  <div id="room" hidden>
+    <p id="invite">Stanza <b id="roomCode"></b><button id="share" class="alt">Invita</button></p>
+    <ul id="drivers" aria-label="Piloti"></ul>
+    <div id="roomCars" class="pick" role="group" aria-label="La tua auto"></div>
+    <div id="roomLevels" class="pick" role="group" aria-label="Difficoltà degli avversari CPU"></div>
+    <button id="roomGo">Via!</button>
+  </div>
+  <p id="lobbyMsg" role="status"></p>
+  <button id="lobbyClose" class="alt">Chiudi</button>
 </section>
 
 <section id="results" class="panel" hidden aria-label="Risultati">
