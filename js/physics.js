@@ -6,7 +6,7 @@
 import { SURFACES, GEARS, LAYOUT, RACE, CLASSIC } from './data.js';
 
 export const DT = 1 / 60;
-const G = 22; // gravità arcade
+const G = 22; // gravità arcade della guida moderna; la classica usa CLASSIC.gravity
 const ARM = 1.3, INERTIA = 1.9, SUB = 4; // distanza degli assi dal baricentro, inerzia di rotazione, sottopassi
 const HALF_L = 1.75, HALF_W = .8; // ingombro usato negli urti con le pareti
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -36,13 +36,15 @@ function classic(c, input, tune, wet, q, top, assist, dt) {
   const loose = Math.max(u, 0) * Math.max(u, 0) * K.drag * top + (input.gas > 0 ? 0 : Math.min(K.coast * top, Math.abs(v0) * 2)) + side * 1.2;
   // freno e gas spostano il peso: frenando la coda si alleggerisce. Chi spinge davanti allarga, chi spinge dietro scoda di più
   const gas = input.gas * clamp(1.3 - u, 0, 1), muF = mu * .5 * (1 + .12 * input.brake - .1 * gas * lay.front), muR = mu * .5 * (1 - K.tail[0] - .16 * input.brake - gas * K.tail[1] * S.slide);
-  const peak = K.slide, lock = lerp(K.lock[0], K.lock[1], clamp(Math.abs(u), 0, 1) ** .6) * tune.steer * S.turn, wheel = c.steer * lock, cw = Math.cos(wheel), sw = Math.sin(wheel), keep = 1 - Math.min(.8, K.scrub * Math.min(u * u, 1.2) + K.lift * (1 - input.gas)), d = dt / SUB, bend = a => tyre(a / peak, 0);
+  const peak = K.slide, lock = lerp(K.lock[0], K.lock[1], clamp(Math.abs(u), 0, 1) ** .6) * tune.steer * S.turn,
+    // togliendo gas le ruote sterzano di più; controsterzando ancora di più, quanto più l'auto è di traverso
+    wheel = clamp(c.steer * lock * (1 + K.tuck * (1 - input.gas)) * (c.steer * c.slip > 0 ? 1 + K.counter * Math.abs(Math.sin(c.slip)) : 1), -K.most, K.most), cw = Math.cos(wheel), sw = Math.sin(wheel), keep = 1 - Math.min(.8, K.scrub * Math.min(u * u, 1.2) + K.lift * (1 - input.gas)), d = dt / SUB, bend = a => tyre(a / peak, 0);
   let r = -c.w, ayS = 0, axS = 0;
   for (let n = 0; n < SUB; n++) {
     const fx = Math.sin(c.h), fz = Math.cos(c.h); let vf = c.vx * fx + c.vz * fz, vl = c.vx * -fz + c.vz * fx;
     const V = Math.max(Math.abs(vf), 4), near = clamp(Math.abs(vf) / 14, .3, 1), beta = vf > 2 ? Math.atan2(vl, V) : 0;
     const Yf = -muF * bend(Math.atan2((vl + ARM * r) * cw - vf * sw, V)), Yr = -muR * bend(Math.atan2(vl - ARM * r * near, V)), ay = Yf * cw + Yr + F * lay.front * sw;
-    let ax = F * (1 - lay.front + lay.front * cw) - Yf * sw * (1 - keep) - Math.sign(vf) * (stop + (Math.abs(vf) > .3 ? loose : 0)) - G * .4 * c.grad;
+    let ax = F * (1 - lay.front + lay.front * cw) - Yf * sw * (1 - keep) - Math.sign(vf) * (stop + (Math.abs(vf) > .3 ? loose : 0)) - K.gravity * .4 * c.grad;
     ax += Math.abs((Yf + Yr) * Math.sin(beta)) * keep * Math.sign(vf);
     if ((stop || !input.gas) && Math.abs(vf) < (stop + loose) * d) { ax = 0; vf = 0; }
     const path = ay / V * Math.sign(vf || 1), hold = c.steer * path > 0 ? Math.min(1, Math.abs(c.steer) * 1.15) : 0; // lo sterzo tiene la rotazione: lasciandolo, il muso si ferma
@@ -165,15 +167,15 @@ export function stepCar(c, input, track, tune, dt = DT) {
 
   // --- verticale: salti, dossi, atterraggi
   const along = c.vx * q.tx + c.vz * q.tz, groundV = along * q.grad;
-  const ny = c.y + c.vy * dt - G * dt * dt / 2, gap = ny - q.y;
+  const g = retro ? CLASSIC.gravity : G, ny = c.y + c.vy * dt - g * dt * dt / 2, gap = ny - q.y;
   if (gap <= 0 || (c.grounded && gap < 0.1 && c.vy - groundV < 1.6)) {
     if (!c.grounded) { const hit = groundV - c.vy; c.body.yV -= Math.min(hit, 14) * .22; c.body.pitchV += Math.min(hit, 14) * .05; c.events.push({ type: 'land', force: hit, air: c.air }); c.load = 1.3; }
-    const need = 1 + clamp((groundV - (c.grounded ? c.vy : groundV)) / dt / G, -0.55, 0.35);
+    const need = 1 + clamp((groundV - (c.grounded ? c.vy : groundV)) / dt / g, -0.55, 0.35);
     c.load += (need - c.load) * 0.2;
     c.y = q.y; c.vy = groundV; c.grounded = true; c.air = 0;
   } else {
     if (c.grounded) c.events.push({ type: 'jump' });
-    c.y = ny; c.vy -= G * dt; c.grounded = false;
+    c.y = ny; c.vy -= g * dt; c.grounded = false;
   }
   c.idx = q.i; c.lat = q.lat; c.q = q;
   c.grad = q.grad * (Math.sin(c.h) * q.tx + Math.cos(c.h) * q.tz);

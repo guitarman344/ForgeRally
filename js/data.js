@@ -40,12 +40,14 @@ export const CLASSIC = {
   tail: [.015, .04],         // quanto la coda è più leggera del muso: sempre, e in più col gas
   grip: 34.7, press: .00043, // tenuta laterale da fermi (m/s²) e quanto cresce con la velocità al quadrato
   lock: [.45, .34],          // sterzo massimo delle ruote (radianti), da fermi e alla velocità massima
+  tuck: .4, counter: 1.5, most: .8, // sterzo in più senza gas, sterzo in più controsterzando di traverso, angolo massimo delle ruote
+  gravity: 18.4,             // 14,7 m/s² nel programma originale, alla scala di questo gioco
   slide: .71,                // angolo di deriva a cui le gomme danno il massimo: oltre, tengono sempre uguale
   scrub: .95, lift: .3,      // velocità persa di traverso: cresce col quadrato della velocità, e di più senza gas
   drag: .115, coast: .035, brake: .26, scrape: .5, // aria, freno motore, freni (velocità massime al secondo), attrito sulle pareti
   top: [52, .45],            // le auto si somigliano di più: velocità di riferimento e quota di differenza che resta
   gears: [0, .36, .64, .9, 1.16], pull: [0, .17, .19, .205, .118], // velocità massima e spinta di ogni marcia
-  surf: { asfalto: { grip: 1, speed: 1 }, sterrato: { grip: 1.03, speed: 1 }, fango: { grip: .86, speed: .96 }, neve: { grip: .78, speed: .97 }, bordo: { grip: .74, speed: .88 } },
+  surf: { asfalto: { grip: 1, speed: 1 }, sterrato: { grip: 1.03, speed: 1 }, fango: { grip: .86, speed: .96 }, neve: { grip: .7, speed: .97 }, bordo: { grip: .74, speed: .88 } },
 };
 
 export const ITEMS = {

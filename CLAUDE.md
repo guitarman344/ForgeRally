@@ -8,7 +8,7 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 
 - `js/data.js`: regolazioni di auto, fondi, difficoltà, avversari e punti. Per il bilanciamento si parte da qui.
 - `js/stages.js`: i circuiti (tracciato, oggetti, gallerie, tempi delle medaglie) e la loro luce (`look`). Per aggiungerne uno basta una voce qui: poi `node tools/piste.mjs` controlla che sia percorribile.
-- `js/physics.js`: fisica a due assi, passo fisso di 1/60 s, con due guide scelte da `tune.model`. "Classica" (`classic`, costanti `CLASSIC` in `data.js`) è quella proposta: imita un rally da sala del 1997, i numeri sono spiegati in `docs/guida-classica.md`. "Moderna" ha freno a mano e boost. `js/track.js`: circuito.
+- `js/physics.js`: fisica a due assi, passo fisso di 1/60 s, con due guide scelte da `tune.model`. Nel gioco si chiamano "Arcade" (`classica`) e "Realistica" (`moderna`): i nomi interni restano quelli, perché i record li usano. "Classica" (`classic`, costanti `CLASSIC` in `data.js`) è quella proposta: imita un rally da sala del 1997, i numeri sono spiegati in `docs/guida-classica.md`. "Moderna" ha freno a mano e boost. `js/track.js`: circuito.
 - `js/race.js`: regole di gara, potenziamenti, massi. `js/bot.js`: guida degli avversari.
 - `js/notes.js`: note delle curve sullo schermo, ricavate dal tracciato (solo scritte: niente voce, stonerebbe in un arcade). `js/ghost.js`: giro record, auto fantasma e distacco.
 - `js/main.js`: avvio, cambio circuito (`setStage`), ciclo di gioco, telecamere, menu, campionato. `js/hud.js`, `js/input.js`, `js/touch.js`: schermo e comandi.

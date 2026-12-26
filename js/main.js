@@ -130,6 +130,10 @@ async function boot() {
   $('cars').innerHTML = Object.entries(CARS).map(([k, c]) => `<button data-c="${k}"><b>${c.name}</b><span>${c.drive}</span><em>${c.note}</em>${STATS.map((s, i) => `<i class="stat"><u>${s}</u><s style="--v:${c.stats[i] / 5}" role="img" aria-label="${c.stats[i]} su 5"></s></i>`).join('')}</button>`).join('');
   $('levels').innerHTML = Object.entries(DIFFICULTY).map(([k, d]) => `<button data-d="${k}">${d.name}</button>`).join('');
   const syncMenu = () => { document.querySelectorAll('#cars button, #levels button').forEach(b => { const on = b.dataset.c === saved.car || b.dataset.d === saved.level; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
+  // guida: la scelta sta nel menu; le regolazioni fini restano nel pannello T
+  const guides = [...document.querySelectorAll('#guides button')];
+  const syncGuide = () => guides.forEach(b => { const on = b.dataset.m === tune.model; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  guides.forEach(b => b.onclick = () => { if (b.dataset.m === tune.model) return; Object.assign(tune, TUNINGS[b.dataset.m]); car.gear = 1; changed(); syncStages(); }); syncGuide();
   const pickCar = k => { saved.car = k; store(); syncMenu(); race.me.car = k; car.spec = CARS[k]; mine.remodel(); };
   document.querySelectorAll('#cars button').forEach(b => b.onclick = () => pickCar(b.dataset.c));
   // circuiti: mappa, nome e medaglia del miglior giro
@@ -207,7 +211,7 @@ async function boot() {
 
   // pannello regolazioni
   $('sliders').innerHTML = SLIDERS.map(([k, n, a, b]) => `<label for="s-${k}">${n}<output id="o-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="0.01"></label>`).join('');
-  const syncTune = () => { for (const [k] of SLIDERS) { $('s-' + k).value = tune[k]; $('o-' + k).textContent = Math.round(tune[k] * 100) + '%'; } const p = isPreset(); document.querySelectorAll('#presets button').forEach(b => { b.classList.toggle('on', b.dataset.p === p); b.setAttribute('aria-pressed', String(b.dataset.p === p)); }); syncModel(); };
+  const syncTune = () => { for (const [k] of SLIDERS) { $('s-' + k).value = tune[k]; $('o-' + k).textContent = Math.round(tune[k] * 100) + '%'; } const p = isPreset(); document.querySelectorAll('#presets button').forEach(b => { b.classList.toggle('on', b.dataset.p === p); b.setAttribute('aria-pressed', String(b.dataset.p === p)); }); syncModel(); syncGuide(); };
   const changed = () => { me().dirty = true; saved.tune = { ...tune }; store(); syncTune(); };
   for (const [k] of SLIDERS) { $('s-' + k).oninput = e => { tune[k] = +e.target.value; changed(); }; $('s-' + k).onchange = e => e.target.blur(); }
   document.querySelectorAll('#presets button').forEach(b => b.onclick = () => { Object.assign(tune, TUNINGS[b.dataset.p]); car.gear = 1; changed(); b.blur(); });

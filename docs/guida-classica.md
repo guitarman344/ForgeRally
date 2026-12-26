@@ -1,6 +1,8 @@
 # Guida classica: da dove vengono i numeri
 
-La guida "classica" (`tune.model === 'classica'`, funzione `classic` in `js/physics.js`, costanti `CLASSIC` in `js/data.js`) riproduce il comportamento di Screamer Rally (Milestone, 1997). Il codice è scritto da zero: del gioco originale non c'è niente, né programma né dati. Sono state usate due fonti pubbliche, solo in lettura.
+Nel gioco si chiama **Arcade**; `classica` resta il nome interno, usato anche dai record.
+
+La guida "classica" (`tune.model === 'classica'`, funzione `classic` in `js/physics.js`, costanti `CLASSIC` in `js/data.js`) riproduce il comportamento di Screamer Rally (Milestone, 1997). Il codice è scritto da zero: del gioco originale non c'è niente, né programma né dati. Sono state usate due fonti pubbliche, solo in lettura, più il comportamento osservato nel programma del CD originale (vedi "Ritocchi").
 
 1. **Note tecniche** di [ScreamerRally-Recomp](https://github.com/Rick-Barber/ScreamerRally-Recomp) (`docs/re/rumble.md`, `strt3fx.md`, `native/camera.md`). Quel progetto fa girare il programma originale e non ne riscrive la fisica, ma documenta diverse grandezze che legge in memoria.
 2. **Otto giri ripresi dal gioco originale** (canale YouTube "Berthier"): velocità e marcia lette dal contachilometri digitale, rotazione ricavata dallo scorrimento dello sfondo.
@@ -10,7 +12,7 @@ La guida "classica" (`tune.model === 'classica'`, funzione `classic` in `js/phys
 | Cosa | Valore originale | Qui |
 |---|---|---|
 | Lunghezza dell'auto | 1506 unità (circa 375 per metro) | scala di lavoro |
-| Gravità | 6427 unità/s², cioè 17,1 m/s² | `G = 22`: le lunghezze sono circa 1,25 volte quelle dell'originale |
+| Gravità | 6427 unità/s², cioè 17,1 m/s² | `CLASSIC.gravity = 18.4`, vedi "Ritocchi" |
 | Marce | 4, salita e discesa sono due dei sei comandi | 4, cambio automatico o manuale |
 | Comandi | gas, freno, sterzo, marcia su, marcia giù: niente freno a mano, niente boost | uguale |
 | Gomme | ogni ruota scivola quando la spinta supera la tenuta del fondo | per asse, con la quota di ruote fuori strada |
@@ -26,7 +28,7 @@ Velocità in centesimi della massima (146 mph).
 | Cosa | Originale | Qui (Mulo) |
 |---|---|---|
 | Da fermo a 34% / a 68% | 2,7 s / 5,1 s | 2,8 s / 5,2 s |
-| Accelerazione laterale massima | 45 m/s² su asfalto e sterrato, 36 su neve | stessa, per 1,25 |
+| Accelerazione laterale massima | 45 m/s² su asfalto e sterrato, 36 su neve | stessa, per 1,25; sulla neve il 70% |
 | Rotazione tenuta di traverso | 1,4-1,6 rad/s | 1,57 |
 | Traverso a sterzo pieno | 30-38°, raggiunto in 0,6-0,8 s, stabile a gas pieno | 31° |
 | Velocità a cui si stabilizza | 52-65% | 55% |
@@ -34,6 +36,15 @@ Velocità in centesimi della massima (146 mph).
 | Ritorno in linea | circa 0,5 s | 9° dopo 0,6 s |
 | Frenata più forte | 28% al secondo | fino a 36%, con l'aria |
 | Velocità mediana sul giro | 74-82% | 76-84% |
+
+## Ritocchi
+
+Aggiunti dopo, guardando come si comporta il programma originale. Direzione e proporzioni vengono da lì, i valori sono adattati a questo gioco.
+
+- `tuck`: togliendo gas le ruote sterzano fino a 1,4 volte (nell'originale 1,6). Più di così sul telefono, dove l'auto frena da sola, si esce di traverso.
+- `counter`: controsterzando lo sterzo cresce fino a 2,5 volte, quanto più l'auto è di traverso; `most` limita l'angolo delle ruote.
+- `gravity`: vale solo per questa guida e allunga i salti. La scala metrica dell'originale non è certa: con 375 unità per metro la gravità è 17,1 m/s², con la scala delle velocità circa 14,7. Qui 14,7 per 1,25.
+- `surf.neve.grip`: 0,7. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%.
 
 ## Stimato
 
