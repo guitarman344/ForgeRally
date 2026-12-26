@@ -38,18 +38,19 @@ function classic(c, input, tune, wet, q, top, assist, dt) {
   const gas = input.gas * clamp(1.3 - u, 0, 1), muF = mu * .5 * (1 + .12 * input.brake - .1 * gas * lay.front), muR = mu * .5 * (1 - K.tail[0] - .16 * input.brake - gas * K.tail[1] * S.slide);
   const peak = K.slide, lock = lerp(K.lock[0], K.lock[1], clamp(Math.abs(u), 0, 1) ** .6) * tune.steer * S.turn,
     // togliendo gas le ruote sterzano di più; controsterzando ancora di più, quanto più l'auto è di traverso
-    wheel = clamp(c.steer * lock * (1 + K.tuck * (1 - input.gas)) * (c.steer * c.slip > 0 ? 1 + K.counter * Math.abs(Math.sin(c.slip)) : 1), -K.most, K.most), cw = Math.cos(wheel), sw = Math.sin(wheel), keep = 1 - Math.min(.8, K.scrub * Math.min(u * u, 1.2) + K.lift * (1 - input.gas)), d = dt / SUB, bend = a => tyre(a / peak, 0);
+    wheel = clamp(c.steer * lock * (1 + K.tuck * (1 - input.gas)) * (c.steer * c.slip > 0 ? 1 + K.counter * Math.abs(Math.sin(c.slip)) : 1), -K.most, K.most), cw = Math.cos(wheel), sw = Math.sin(wheel), keep = 1 - Math.min(.8, K.scrub * Math.min(u * u, 1.2) + K.lift * (1 - input.gas)), d = dt / SUB, bend = (a, p) => tyre(a / p, 0);
+  const into = c.steer * c.slip <= 0 ? Math.abs(c.steer) : 0, back = lerp(K.loose[0], K.loose[1], Math.min(1, into * 1.4)); // sterzando nella curva la coda cede; lasciando lo sterzo riprende presa e l'auto si raddrizza
   let r = -c.w, ayS = 0, axS = 0;
   for (let n = 0; n < SUB; n++) {
     const fx = Math.sin(c.h), fz = Math.cos(c.h); let vf = c.vx * fx + c.vz * fz, vl = c.vx * -fz + c.vz * fx;
     const V = Math.max(Math.abs(vf), 4), near = clamp(Math.abs(vf) / 14, .3, 1), beta = vf > 2 ? Math.atan2(vl, V) : 0;
-    const Yf = -muF * bend(Math.atan2((vl + ARM * r) * cw - vf * sw, V)), Yr = -muR * bend(Math.atan2(vl - ARM * r * near, V)), ay = Yf * cw + Yr + F * lay.front * sw;
+    const Yf = -muF * bend(Math.atan2((vl + ARM * r) * cw - vf * sw, V), peak), Yr = -muR * bend(Math.atan2(vl - ARM * r * near, V), back), ay = Yf * cw + Yr + F * lay.front * sw;
     let ax = F * (1 - lay.front + lay.front * cw) - Yf * sw * (1 - keep) - Math.sign(vf) * (stop + (Math.abs(vf) > .3 ? loose : 0)) - K.gravity * .4 * c.grad;
     ax += Math.abs((Yf + Yr) * Math.sin(beta)) * keep * Math.sign(vf);
     if ((stop || !input.gas) && Math.abs(vf) < (stop + loose) * d) { ax = 0; vf = 0; }
     const path = ay / V * Math.sign(vf || 1), hold = c.steer * path > 0 ? Math.min(1, Math.abs(c.steer) * 1.15) : 0; // lo sterzo tiene la rotazione: lasciandolo, il muso si ferma
-    let yaw = (Yf * cw - Yr) * ARM / INERTIA * near + (path * hold - r) * near * (2 + 4 * assist);
-    const over = Math.abs(beta) - .66; if (over > 0) yaw += Math.sign(beta) * Math.min(over, .6) * 18 * assist; // non ci si gira da soli
+    let yaw = (Yf * cw - Yr) * ARM / INERTIA * near + (path * hold - r) * near * (K.calm + K.aid * assist);
+    const over = Math.abs(beta) - K.spin; if (over > 0) yaw += Math.sign(beta) * Math.min(over, .6) * 18 * assist; // non ci si gira da soli
     r += yaw * d; vf += ax * d; vl += ay * d; ayS += ay / SUB; axS += ax / SUB;
     c.vx = vf * fx + vl * -fz; c.vz = vf * fz + vl * fx; c.h -= r * d; c.x += c.vx * d; c.z += c.vz * d; c.slip = vf > 4 ? beta : 0;
   }
@@ -190,7 +191,7 @@ export function stepCar(c, input, track, tune, dt = DT) {
 
 // Lo sterzo da tastiera sale in modo graduale, così la derapata si può dosare.
 export function smoothSteer(c, raw, analog, dt = DT) {
-  const back = raw === 0 || raw * c.steer < 0, rate = analog ? 14 : back ? 8 : 4.6;
+  const back = raw === 0 || raw * c.steer < 0, rate = analog ? 14 : back ? 8 : c.box ? CLASSIC.key : 4.6;
   c.steer += clamp(raw - c.steer, -rate * dt, rate * dt);
 }
 

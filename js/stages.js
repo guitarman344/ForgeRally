@@ -50,7 +50,7 @@ export const STAGES = {
     look: { sun: [.42, .80, -.40], sunColor: 0xc6d4e6, sunPower: 1.7, hemi: [0xa9bccf, 0x5b5b46, 3.1], haze: [.30, .36, .41], hazeSun: [.42, .47, .50], hazeK: 2.4, expo: 2.1, sat: .98, zenith: [.10, .13, .17], horizon: [.32, .37, .42], glow: [.42, .46, .50], glowK: .3, clouds: .33, cloudLit: [.42, .47, .53], cloudDark: [.11, .13, .17], hills: [.12, .16, .13], hillsHaze: [.27, .32, .37], disc: 0, rain: 1, storm: true },
   },
   orso: {
-    name: 'Passo dell\'Orso', place: 'Neve e ghiaccio, di notte', song: 0, verge: 3.3, wet: 0, times: [45.5, 48, 51.5], moderna: [57, 61.5, 68],
+    name: 'Passo dell\'Orso', place: 'Neve e ghiaccio, di notte', song: 0, verge: 3.3, wet: 0, times: [46.5, 49, 52.5], moderna: [57, 61.5, 68],
     points: [
       [0, 0, 0, 18, 'neve', 'neve'], [0, 90, 1, 18], [10, 170, 4, 17], [60, 225, 8, 17], [130, 215, 12, 17], [165, 155, 15, 17], [225, 130, 18, 17], [285, 165, 21, 17], [300, 235, 24, 17], [260, 295, 26, 17], [190, 300, 27, 17],
       [130, 345, 28, 17], [125, 415, 28, 18], [180, 460, 27, 18], [255, 445, 25, 17, 'neve', 'asfalto'], [320, 400, 22, 17], [375, 340, 19, 17], [385, 260, 16, 17, 'neve', 'neve'], [365, 180, 13, 17],

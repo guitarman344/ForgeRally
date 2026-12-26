@@ -28,12 +28,12 @@ Velocità in centesimi della massima (146 mph).
 | Cosa | Originale | Qui (Mulo) |
 |---|---|---|
 | Da fermo a 34% / a 68% | 2,7 s / 5,1 s | 2,8 s / 5,2 s |
-| Accelerazione laterale massima | 45 m/s² su asfalto e sterrato, 36 su neve | stessa, per 1,25; sulla neve il 70% |
-| Rotazione tenuta di traverso | 1,4-1,6 rad/s | 1,57 |
-| Traverso a sterzo pieno | 30-38°, raggiunto in 0,6-0,8 s, stabile a gas pieno | 31° |
-| Velocità a cui si stabilizza | 52-65% | 55% |
-| Perdita in una curva veloce | 5-8% | 4% in 2 s |
-| Ritorno in linea | circa 0,5 s | 9° dopo 0,6 s |
+| Accelerazione laterale massima | 45 m/s² su asfalto e sterrato, 36 su neve | stessa, per 1,25; sulla neve il 58% |
+| Rotazione tenuta di traverso | 1,4-1,6 rad/s | 1,39 |
+| Traverso a sterzo pieno | 30-38°, raggiunto in 0,6-0,8 s, stabile a gas pieno | circa 40° |
+| Velocità a cui si stabilizza | 52-65% | 56% |
+| Perdita in una curva veloce | 5-8% | 11% in 2 s |
+| Ritorno in linea | circa 0,5 s | 17° dopo 0,6 s, 7° dopo 1,2 s |
 | Frenata più forte | 28% al secondo | fino a 36%, con l'aria |
 | Velocità mediana sul giro | 74-82% | 76-84% |
 
@@ -44,7 +44,8 @@ Aggiunti dopo, guardando come si comporta il programma originale. Direzione e pr
 - `tuck`: togliendo gas le ruote sterzano fino a 1,4 volte (nell'originale 1,6). Più di così sul telefono, dove l'auto frena da sola, si esce di traverso.
 - `counter`: controsterzando lo sterzo cresce fino a 2,5 volte, quanto più l'auto è di traverso; `most` limita l'angolo delle ruote.
 - `gravity`: vale solo per questa guida e allunga i salti. La scala metrica dell'originale non è certa: con 375 unità per metro la gravità è 17,1 m/s², con la scala delle velocità circa 14,7. Qui 14,7 per 1,25.
-- `surf.neve.grip`: 0,7. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%.
+- `surf.neve.grip`: 0,58. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%: qui di meno, per sentirla.
+- `loose`, `calm`, `spin`, `lock`, `key`: con i valori ricavati dai filmati l'auto sembrava sui binari. Un colpo di freccia di 0,25 s a 100 km/h dava 6° di traverso e un attimo dopo era dritta. Ora la coda cede mentre si sterza nella curva e riprende presa quando si lascia, le ruote sterzano di più e i tasti rispondono prima: 11°, 26° tenendo la freccia 0,6 s, e il rientro dura circa il doppio. Il traverso è un po' oltre i filmati: è una scelta di guida, non una misura.
 
 ## Stimato
 
