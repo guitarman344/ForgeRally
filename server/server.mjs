@@ -11,7 +11,7 @@ import { DT } from '../js/physics.js';
 import { SIZE, pack, unpack, packEvent } from '../js/sync.js';
 
 const SEATS = 6, ROOMS = 20, RATE = 60 /* messaggi al secondo per giocatore */, WAIT = 5 /* secondi tra il via e la partenza */, PATIENCE = 60 /* dopo il primo arrivo, poi si può ripartire comunque */;
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', SITES = /^https:\/\/([a-z0-9-]+--)?forge-rally\.netlify\.app$|^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/;
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', SITES = /^https:\/\/www\.aessedigitalstudio\.it$|^https:\/\/([a-z0-9-]+--)?forge-rally\.netlify\.app$|^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/;
 const track = buildTrack(TRACK), tune = TUNINGS.moderna, now = () => performance.now() / 1000;
 const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 

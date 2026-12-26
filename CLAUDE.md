@@ -36,4 +36,4 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 - Gare con gli amici: `cd server && npm install && npm start`, poi due finestre su http://localhost:8080. `npm run prova` corre da solo una gara in rete con ritardi simulati e controlla che i due schermi coincidano.
 - Sintassi: `node --check js/<file>.js`
 
-Lavora su un branch e proponi le modifiche con una pull request. Unire in `main` non aggiorna https://forge-rally.netlify.app: il sito si carica a parte.
+Lavora su un branch e proponi le modifiche con una pull request. Unire in `main` non aggiorna i siti: https://forge-rally.netlify.app si carica a parte, https://www.aessedigitalstudio.it/servizi/giochi/forge-rally/ e il server delle gare con `tools/deploy.sh`. Se il gioco va su un altro indirizzo, aggiungilo a `SITES` in `server/server.mjs`.
