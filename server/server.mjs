@@ -9,7 +9,7 @@ import { STAGES } from '../js/stages.js';
 import { ONLINE, CARS, DIFFICULTY, RIVALS, PLAYER_PAINT, RACE } from '../js/data.js';
 import { createRace } from '../js/race.js';
 import { DT } from '../js/physics.js';
-import { SIZE, pack, unpack, packEvent } from '../js/sync.js';
+import { SIZE, VERSION, speedOf, pack, unpack, packEvent } from '../js/sync.js';
 
 const SEATS = 6, ROOMS = 20, RATE = 60 /* messaggi al secondo per giocatore */, WAIT = 5 /* secondi tra il via e la partenza */, PATIENCE = 60 /* dopo il primo arrivo, poi si può ripartire comunque */;
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', SITES = /^https:\/\/www\.aessedigitalstudio\.it$|^https:\/\/([a-z0-9-]+--)?forge-rally\.netlify\.app$|^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/;
@@ -50,7 +50,7 @@ export function createServer({ port = 3102, host = '127.0.0.1', laps = RACE.laps
   const on = {
     ciao(p, m) {
       if (p.room) return; const no = why => send(p, { t: 'no', why });
-      if (!has(STAGES, m.stage)) return no('Questa copia del gioco è vecchia: ricarica la pagina.'); // le versioni senza circuiti mandano uno stato diverso
+      if (m.v !== VERSION || !has(STAGES, m.stage)) return no('Questa copia del gioco è vecchia: ricarica la pagina.'); // con una guida diversa le auto si vedrebbero fuori posto
       p.name = String(m.name ?? '').replace(/[^\p{L}\p{N} '._-]/gu, '').trim().slice(0, 14) || 'Pilota'; p.car = has(CARS, m.car) ? m.car : 'mulo';
       let room; if (m.code) { room = rooms.get(String(m.code).toUpperCase()); if (!room) return no('Stanza non trovata: controlla il codice.'); if (room.players.length >= SEATS) return no('La stanza è piena.'); }
       else { if (rooms.size >= ROOMS) return no('Troppe stanze aperte: riprova più tardi.'); let code; do code = Array.from({ length: 4 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (rooms.has(code)); room = { code, players: [], level: has(DIFFICULTY, m.level) ? m.level : 'facile', stage: m.stage, race: null, at: 0, first: 0, ticks: 0, freed: false }; rooms.set(code, room); }
@@ -66,7 +66,7 @@ export function createServer({ port = 3102, host = '127.0.0.1', laps = RACE.laps
     usa(p) { const race = p.room?.race; if (!race?.started || !p.r?.net) return; race.events.length = 0; race.use(p.r); flush(p.room); },
     s(p, m) {
       const race = p.room?.race, r = p.r, s = m.s; if (!race?.started || !r?.net || !Array.isArray(s) || s.length !== SIZE || !s.every(v => Number.isFinite(v) && Math.abs(v) < 1e5)) return;
-      if (s[0] > race.time + .5 || s[0] < race.time - 5 || Math.abs(s[5]) > 1 || s[6] < 0 || s[6] > 1 || s[7] < 0 || s[7] > 1 || Math.hypot(s[11], s[13]) > 150) return;
+      if (s[0] > race.time + .5 || s[0] < race.time - 5 || Math.abs(s[5]) > 1 || s[6] < 0 || s[6] > 1 || s[7] < 0 || s[7] > 1 || speedOf(s) > 150) return;
       unpack(race, r, s, p.room.track, tune); toRacers(p.room, { t: 's', s: [[num(p.room)(r), s]] }, p);
       if (r.done) { r.net = false; p.room.first ||= now(); tell(p.room); } // arrivato: da qui in poi la sua auto la porta a spasso il server
     },

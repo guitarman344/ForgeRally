@@ -201,7 +201,7 @@ export function createDust(scene, map, max = 900) {
     dim: new THREE.Color(1, 1, 1), // di notte la polvere non si vede chiara
     setScale(k) { m.material.uniforms.k.value = k; },
     clear() { for (const p of P) p.life = 0; this.update(0); },
-    emit(x, y, z, vx, vy, vz, s, life, hex, { alpha = .5, grow = 2.2, heavy = false } = {}) { n = (n + 1) % max; P[n] = { x, y, z, vx, vy, vz, s, life, t: life, alpha, grow, heavy }; c.set(hex).multiply(this.dim); col.set([c.r, c.g, c.b, alpha], n * 4); },
+    emit(x, y, z, vx, vy, vz, s, life, hex, { alpha = .5, grow = 2.2, heavy = false, glow = false } = {}) { n = (n + 1) % max; P[n] = { x, y, z, vx, vy, vz, s, life, t: life, alpha, grow, heavy }; c.set(hex); glow ? c.multiplyScalar(2.4) : c.multiply(this.dim); /* scintille: brillano anche di notte */ col.set([c.r, c.g, c.b, alpha], n * 4); },
     update(dt) { for (let i = 0; i < max; i++) { const p = P[i]; if (p.life <= 0) { col[i * 4 + 3] = 0; size[i] = 0; continue; } p.life -= dt; const u = Math.max(0, p.life / p.t), f = Math.exp(-(p.heavy ? .5 : 2.6) * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= f; p.vz *= f; p.vy = p.heavy ? p.vy - 14 * dt : p.vy * f; pos.set([p.x, p.y, p.z], i * 3); size[i] = p.s * (1 + (1 - u) * p.grow); col[i * 4 + 3] = p.alpha * Math.min(1, u * 1.6); } for (const k of ['position', 'tint', 'size']) g.attributes[k].needsUpdate = true; },
   };
 }

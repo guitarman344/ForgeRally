@@ -8,10 +8,11 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 
 - `js/data.js`: regolazioni di auto, fondi, difficoltà, avversari e punti. Per il bilanciamento si parte da qui.
 - `js/stages.js`: i circuiti (tracciato, oggetti, gallerie, tempi delle medaglie) e la loro luce (`look`). Per aggiungerne uno basta una voce qui: poi `node tools/piste.mjs` controlla che sia percorribile.
-- `js/physics.js`: fisica a due assi, passo fisso di 1/60 s, con due guide scelte da `tune.model`. Nel gioco si chiamano "Arcade" (`classica`) e "Realistica" (`moderna`): i nomi interni restano quelli, perché i record li usano. "Classica" (`classic`, costanti `CLASSIC` in `data.js`) è quella proposta: imita un rally da sala del 1997, i numeri sono spiegati in `docs/guida-classica.md`. "Moderna" ha freno a mano e boost. `js/track.js`: circuito.
+- `js/physics.js`: fisica a due assi, passo fisso di 1/60 s, con tre guide scelte da `tune.model`. Nel gioco si chiamano "Arcade" (`arcade`), "Sala '97" (`classica`) e "Realistica" (`moderna`): i nomi interni restano quelli, perché i record li usano. "Arcade" (costanti `ARCADE` in `data.js`) è quella proposta e quella delle gare in rete: derapata tenuta col tasto, turbo a tre livelli al rilascio. "Classica" (`classic`, costanti `CLASSIC`) imita un rally da sala del 1997, i numeri sono spiegati in `docs/guida-classica.md`. "Moderna" ha freno a mano e boost. `js/track.js`: circuito.
+- `js/flow.js`: ritmo, punti stile, pulizia della guida e voto (numeri in `FLOW`, `data.js`).
 - `js/race.js`: regole di gara, potenziamenti, massi. `js/bot.js`: guida degli avversari.
 - `js/notes.js`: note delle curve sullo schermo, ricavate dal tracciato (solo scritte: niente voce, stonerebbe in un arcade). `js/ghost.js`: giro record, auto fantasma e distacco.
-- `js/main.js`: avvio, cambio circuito (`setStage`), ciclo di gioco, telecamere, menu, campionato. `js/hud.js`, `js/input.js`, `js/touch.js`: schermo e comandi.
+- `js/main.js`: avvio, cambio circuito (`setStage`), ciclo di gioco, telecamere, menu, campionato. `js/hud.js`, `js/input.js` (tastiera, gamepad, vibrazione), `js/touch.js`: schermo e comandi. `js/nav.js`: menu col gamepad; una schermata nuova va aggiunta a `ROOTS`.
 - `js/scene.js`, `props.js`, `plants.js`, `textures.js`, `car-model.js`, `car-view.js`, `gfx.js`: grafica, generata dal codice. Fanno eccezione le foglie in `img/` (foto CC0 lavorate con `tools/rami.py`): se mancano, si dipingono.
 - `js/synth.js` (suoni), `js/music.js` (musica), `js/audio.js` (mix): audio, generato dal codice.
 - `js/replay.js`, `tv.js`, `tv-ui.js`: replay.
@@ -20,13 +21,13 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 ## Gare con gli amici
 
 - Ogni giocatore calcola solo la propria auto e ne manda stato e comandi 20 volte al secondo. Gli altri la fanno proseguire con la stessa fisica fino al presente e correggono lo scarto (`unpack` in `js/sync.js`).
-- Il server decide avversari CPU, casse, potenziamenti e orologio, e usa gli stessi `race.js`, `physics.js`, `bot.js`, `track.js`, `stages.js`, `sync.js` e `data.js` del gioco: questi file non devono toccare il DOM. Se cambiano, va aggiornato anche il server, altrimenti le auto si vedono fuori posto.
+- Il server decide avversari CPU, casse, potenziamenti e orologio, e usa gli stessi `race.js`, `physics.js`, `bot.js`, `flow.js`, `track.js`, `stages.js`, `sync.js` e `data.js` del gioco: questi file non devono toccare il DOM. Se cambiano, va aggiornato anche il server, altrimenti le auto si vedono fuori posto. Se cambia la guida o lo stato inviato, alza `VERSION` in `js/sync.js`: il server rifiuta le copie vecchie del gioco. Un file nuovo usato dal server va aggiunto anche a `tools/deploy.sh`.
 - In rete la guida è sempre quella di `ONLINE` in `js/data.js`, uguale per tutti, e la gara non va in pausa. Chi esce lascia l'auto alla CPU. Il circuito lo sceglie chi ha aperto la stanza.
 - Indirizzo del server: `HOME` in `js/net.js`. In locale si usa quello avviato sullo stesso computer.
 
 ## Regole
 
-- Non cambiare la chiave `gran-traverso-1` in localStorage: i giocatori perderebbero i record. I record e le medaglie sono separati per guida (`times` e `moderna` in `stages.js`): la chiave è `circuito:guida-auto`; quelli di Quattro Stagioni restano senza prefisso. Se cambi il tracciato, cambia `TRACK_ID`.
+- Non cambiare la chiave `gran-traverso-1` in localStorage: i giocatori perderebbero i record. I record e le medaglie sono separati per guida (`arcade`, `times` per la classica e `moderna` in `stages.js`): la chiave è `circuito:guida-auto`; quelli di Quattro Stagioni restano senza prefisso. Se cambi il tracciato, cambia `TRACK_ID`.
 - Tutto ciò che un circuito crea (mondo, oggetti, riflessi, texture) va liberato in `setStage`, altrimenti il telefono finisce la memoria.
 - `race.events` va svuotato a ogni passo di simulazione: altrimenti suoni ed effetti si ripetono senza fine.
 - Prova ogni novità anche da telefono, in verticale e in orizzontale. Tieni il gioco fluido: la qualità "Leggera" deve restare leggera.
@@ -35,8 +36,9 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 ## Provare
 
 - Gioco: `python3 -m http.server 8080`, poi http://localhost:8080
+- Guida arcade: `node tools/arcade.mjs` misura risposta, derapata e turbo di tutte le auto. Deve restare tutto "ok".
 - Guida classica: `node tools/guida.mjs` la confronta con le misure dell'originale. Se la cambi, deve restare tutto "ok".
-- Fisica e bilanciamento: `node simulazione.mjs 5 x costa` simula gare intere su un circuito (in fondo si può aggiungere `moderna`). `node tools/piste.mjs` controlla tutti i circuiti.
+- Fisica e bilanciamento: `node simulazione.mjs 5 x costa` simula gare intere su un circuito (in fondo si può aggiungere `classica` o `moderna`). `node tools/piste.mjs` controlla tutti i circuiti.
 - Gare con gli amici: `cd server && npm install && npm start`, poi due finestre su http://localhost:8080. `npm run prova` corre da solo una gara in rete con ritardi simulati e controlla che i due schermi coincidano (`node prova.mjs orso` per un altro circuito).
 - Sintassi: `node --check js/<file>.js`
 

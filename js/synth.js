@@ -22,6 +22,8 @@ function drift(n, points, rnd) { const p = Array.from({ length: points }, () => 
 export const ENGINES = {
   grillo: { fire: [0, .25, .5, .75], force: [1, .9, .97, .88], pipes: [.62, .7], body: [[210, 1, 6], [640, 1.4, 4], [1750, 1.6, 3]], width: .0021, grit: .3, drive: 1.5, bright: 5200, top: 8200 },
   mulo:   { fire: [0, .235, .5, .765], force: [1, .66, .93, .7], pipes: [.95, 1.42], body: [[125, .9, 8], [340, 1.2, 6], [900, 1.5, 3]], width: .0027, grit: .38, drive: 1.9, bright: 4200, top: 7300 },
+  falco:  { fire: [0, .166, .333, .5, .666, .833], force: [1, .92, .97, .9, .96, .93], pipes: [.55, .62], body: [[240, 1, 5], [760, 1.5, 5], [2300, 1.7, 4]], width: .0019, grit: .26, drive: 1.7, bright: 6400, top: 8900 },
+  bisonte: { fire: [0, .115, .25, .375, .5, .615, .75, .875], force: [1, .62, .9, .7, .96, .6, .92, .72], pipes: [1.15, 1.6], body: [[95, .9, 9], [260, 1.2, 6], [720, 1.4, 3]], width: .0031, grit: .44, drive: 2.1, bright: 3600, top: 6400 },
   vespro: { fire: [0, .2, .4, .6, .8], force: [1, .84, .95, .78, .9], pipes: [.78, .92], body: [[160, .9, 7], [480, 1.3, 5], [1300, 1.6, 4]], width: .0023, grit: .32, drive: 1.8, bright: 5000, top: 7900 },
 };
 export const STEPS = { on: [1100, 1900, 2900, 4100, 5600, 7400], off: [1100, 2300, 4100, 6800] };
@@ -94,6 +96,20 @@ export const SHOTS = {
   turbina: () => shot(1.1, d => { const r = dice(43); sweep(d, r, 240, 4200, .7, 1.3); thud(d, 80, 48, .3, .9); let p = 0; for (let i = 0; i < d.length; i++) { const u = i / d.length; p += (320 + 1500 * u ** .6) / SR; d[i] += .12 * Math.sin(TAU * p) * Math.sin(Math.PI * u); } }),
   guscio: () => shot(1, d => { bell(d, 523, .5, 0, .35); bell(d, 784, .45, .06, .35); bell(d, 1175, .35, .12, .4); sweep(d, dice(44), 1800, 700, 1.5, .25); }),
   onda: () => shot(1, d => { const r = dice(45); thud(d, 230, 52, .3, 1.3); sweep(d, r, 3200, 260, .9, .9); }),
+  // guida arcade: livelli della derapata, turbo in uscita, stile ed errori
+  livello1: () => shot(.4, d => { bell(d, 740, .6, 0, .12); sweep(d, dice(51), 900, 3600, 1, .25); }),
+  livello2: () => shot(.5, d => { bell(d, 740, .5, 0, .1); bell(d, 988, .65, .07, .16); sweep(d, dice(52), 1100, 4600, 1, .35); }),
+  livello3: () => shot(.75, d => { bell(d, 740, .45, 0, .1); bell(d, 988, .55, .06, .12); bell(d, 1480, .7, .13, .3); sweep(d, dice(53), 1300, 6200, .9, .5); }),
+  turbo: () => shot(.95, d => { const r = dice(54); thud(d, 130, 46, .22, 1.3); blast(d, r, chain(biquad('band', 520, .5), biquad('low', 3000, .7)), .05, 1.6); sweep(d, r, 260, 5200, .5, 1.2); }),
+  stile: () => shot(.45, d => { bell(d, 1175, .5, 0, .09); bell(d, 1568, .6, .05, .18); }),
+  errore: () => shot(.4, d => { bell(d, 262, .8, 0, .08); bell(d, 208, .8, .09, .14); }),
+  // potenziamenti
+  segugio: () => shot(1.1, d => { const r = dice(55); thud(d, 160, 60, .1, 1.1); sweep(d, r, 700, 4800, .45, 1.3); let p = 0; for (let i = 0; i < d.length; i++) { const u = i / d.length; p += (900 - 520 * u) / SR; d[i] += .22 * Math.sin(TAU * p) * Math.exp(-u * 3.2); } }),
+  chiazza: () => shot(.6, d => { const r = dice(56); for (const [at, f] of [[0, 420], [.08, 300], [.17, 220]]) { const s = Math.round(at * SR); let p = 0; for (let i = s; i < d.length; i++) { const t = (i - s) / SR; p += f * (1 + 1.4 * Math.exp(-t * 30)) / SR; d[i] += .8 * Math.sin(TAU * p) * Math.exp(-t / .05); } } blast(d, r, chain(biquad('band', 900, .8), biquad('low', 2200, .7)), .09, 1.1); }),
+  ariete: () => shot(1.2, d => { let p = 0, q = 0; for (let i = 0; i < d.length; i++) { const t = i / SR, u = i / d.length, f = 146 * (1 + .5 * Math.min(1, t / .16)) * (1 + .012 * Math.sin(TAU * 6 * t)); p += f / SR; q += f * 1.5 / SR; const e = Math.min(1, t / .03) * Math.exp(-u * 2.2); d[i] = e * (Math.tanh(2.4 * Math.sin(TAU * p)) + .6 * Math.tanh(2 * Math.sin(TAU * q))); } thud(d, 100, 46, .25, 1.2); }),
+  scoppio: () => shot(1.1, d => { const r = dice(57); thud(d, 140, 38, .2, 1.7); blast(d, r, chain(biquad('low', 1600, .6)), .13, 1.9); blast(d, r, biquad('band', 2600, .6), .04, 1.1); }),
+  testacoda: () => shot(1.1, d => { const r = dice(58), f = biquad('band', 1250, 3.5); let p = 0; for (let i = 0; i < d.length; i++) { const u = i / d.length, t = i / SR; p += (1250 - 520 * u + 130 * Math.sin(TAU * 4.2 * t)) / SR; const e = Math.sin(Math.PI * Math.min(1, u * 1.03)) ** .5; d[i] = e * (.75 * Math.sin(TAU * p + .8 * Math.sin(TAU * p * .5)) + 1.6 * f(r() * 2 - 1)); } }),
+  allarme: () => shot(.16, d => { ring(d, [[988, .05, 1], [1976, .03, .4]], .9); }),
   frenata: () => shot(.8, d => { let p = 0; for (let i = 0; i < d.length; i++) { const u = i / d.length; p += (430 - 300 * u ** .7) / SR; d[i] = (Math.sin(TAU * p) + .3 * Math.sin(TAU * 3 * p)) * Math.sin(Math.PI * Math.min(1, u * 1.02)) ** .7 * (.7 + .3 * Math.sin(TAU * 13 * u)); } }),
   para: () => shot(.6, d => { ring(d, [[880, .16, 1], [1320, .13, .7], [2093, .08, .5], [2960, .05, .3]], .6); blast(d, dice(46), biquad('band', 2600, .8), .03, .8); }),
   giro: () => shot(.8, d => { bell(d, 659, .6, 0, .16); bell(d, 831, .6, .1, .16); bell(d, 988, .7, .2, .28); }),

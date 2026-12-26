@@ -1,6 +1,6 @@
 # Guida classica: da dove vengono i numeri
 
-Nel gioco si chiama **Arcade**; `classica` resta il nome interno, usato anche dai record.
+Nel gioco si chiama **Sala '97**; `classica` resta il nome interno, usato anche dai record.
 
 La guida "classica" (`tune.model === 'classica'`, funzione `classic` in `js/physics.js`, costanti `CLASSIC` in `js/data.js`) riproduce il comportamento di Screamer Rally (Milestone, 1997). Il codice è scritto da zero: del gioco originale non c'è niente, né programma né dati. Sono state usate due fonti pubbliche, solo in lettura, più il comportamento osservato nel programma del CD originale (vedi "Ritocchi").
 
