@@ -27,7 +27,7 @@ export function createHud(canvas) {
   const fmt = t => { const c = Math.round(t * 100), p = v => String(v).padStart(2, '0'); return `${p(Math.floor(c / 6000))}:${p(Math.floor(c / 100) % 60)}:${p(c % 100)}`; };
   // sul telefono gli angoli in basso servono ai pollici: velocità, giri e boost stanno al centro
   const compact = (d, HH) => {
-    const x = d.lift ? 94 : W / 2, y = HH - 10 - (d.lift ? d.lift * unit : 0), n = 14; g.fillStyle = '#120d0ab8'; g.fillRect(x - 74, y - 76, 148, 78);
+    const bare = d.boost === null, x = d.lift ? 94 : W / 2, y = HH - (bare ? -8 : 10) - (d.lift ? d.lift * unit : 0), n = bare ? 0 : 14; g.fillStyle = '#120d0ab8'; g.fillRect(x - 74, y - 76, 148, bare ? 58 : 78);
     for (let i = 0; i < 20; i++) { g.fillStyle = i / 20 < d.rpm ? i > 15 ? '#ff4a26' : '#ffd23c' : '#ffffff24'; g.fillRect(x - 67 + i * 6.75, y - 70, 5, 8); }
     [...String(Math.round(d.kmh)).padStart(3, ' ')].forEach((c, i) => digit(c, x - 66 + i * 22, y - 55, 15, 28, '#ffb52e')); text('KM/H', x + 2, y - 28, 11, { stroke: 0 }); digit(String(d.gear), x + 49, y - 55, 15, 28, '#7dffa0');
     for (let i = 0; i < n; i++) { const f = (i + .5) / n; g.fillStyle = f < d.boost ? '#58d8ff' : f < d.boost + d.pending ? '#ffd23c' : '#ffffff2e'; g.fillRect(x - 67 + i * 9.6, y - 18, 8, 12); }
@@ -59,7 +59,7 @@ for (const o of [...d.dots].sort((p, q) => p.me - q.me)) { const [a, b] = mp(o.x
       g.fillStyle = INK; g.fillRect(cx - 38, cy + 21, 116, 36); g.strokeStyle = '#4b4740'; g.lineWidth = 1.5; g.strokeRect(cx - 38, cy + 21, 116, 36); const v = String(Math.round(d.kmh)).padStart(3, ' '); [...v].forEach((c, i) => digit(c, cx - 31 + i * 21, cy + 27, 14, 24, '#ffb52e')); digit(String(d.gear), cx + 53, cy + 27, 14, 24, '#7dffa0');
       text('KM/H', cx - 2, cy + 69, 10, { align: 'center', stroke: 2.5 }); text('MARCIA', cx + 60, cy + 69, 10, { align: 'center', stroke: 2.5 });
       // boost: barra a tacche, in giallo la parte che si sta guadagnando
-      const bx = W - 312, n = 14; text('BOOST', bx, HH - 32, 13, { fill: A }); if (d.draft > .5) text('SCIA', bx + 64, HH - 32, 13, { align: 'center', fill: '#8be6ff' }); for (let i = 0; i < n; i++) { const f = (i + .5) / n; g.fillStyle = INK; g.fillRect(bx + i * 9.6 - 1, HH - 27, 9.4, 14); g.fillStyle = f < d.boost ? '#58d8ff' : f < d.boost + d.pending ? '#ffd23c' : '#ffffff2e'; g.fillRect(bx + i * 9.6 + .4, HH - 25.6, 6.8, 11.2); } text(d.surf.toUpperCase(), bx + 134, HH - 32, 13, { align: 'right' });
+      const bx = W - 312, n = d.boost === null ? 0 : 14; if (n) text('BOOST', bx, HH - 32, 13, { fill: A }); if (d.draft > .5) text('SCIA', bx + 64, HH - 32, 13, { align: 'center', fill: '#8be6ff' }); for (let i = 0; i < n; i++) { const f = (i + .5) / n; g.fillStyle = INK; g.fillRect(bx + i * 9.6 - 1, HH - 27, 9.4, 14); g.fillStyle = f < d.boost ? '#58d8ff' : f < d.boost + d.pending ? '#ffd23c' : '#ffffff2e'; g.fillRect(bx + i * 9.6 + .4, HH - 25.6, 6.8, 11.2); } text(d.surf.toUpperCase(), bx + 134, HH - 32, 13, { align: 'right' });
       // potenziamento in mano
       if (!d.free) { const x = bx, y = HH - 92; g.fillStyle = '#120d0aa6'; g.fillRect(x, y, 42, 42); g.lineWidth = 2.5; g.strokeStyle = d.item ? ITEMS[d.item].color : '#ffffff55'; g.strokeRect(x, y, 42, 42); if (d.item) { drawIcon(g, d.item, x + 21, y + 21, 34); text(ITEMS[d.item].name.toUpperCase(), x + 50, y + 19, 15, { fill: ITEMS[d.item].color }); text('PREMI E', x + 50, y + 36, 12); } else if (d.shield > 0) { g.globalAlpha = .4 + .6 * d.shield; drawIcon(g, 'guscio', x + 21, y + 21, 34); g.globalAlpha = 1; } }
       }

@@ -5,6 +5,7 @@ Gioco di rally arcade per browser, da computer e da telefono: 5 circuiti, 3 auto
 - **Circuiti**: Quattro Stagioni, Capo Faro (scogliera e galleria), Bosco Tuono (temporale), Passo dell'Orso (neve, di notte), Mesa Rossa (canyon al tramonto).
 - **Gara, campionato, a tempo**: il campionato è di cinque gare a punti e si può riprendere più tardi. A tempo si corre contro il fantasma del proprio giro record, con medaglie d'oro, d'argento e di bronzo.
 - **Note delle curve** in alto sullo schermo: il numero va da 1 (stretta) a 6 (in pieno).
+- **Due guide** (tasto T in gara): *classica*, gas a fondo e lunghi traversi come nei rally da sala del 1997, quattro marce anche manuali ([come è stata ricavata](docs/guida-classica.md)); *moderna*, con freno a mano e boost che si carica derapando.
 - **Trucchi**: chi dà gas appena prima del via parte a razzo; in coda a un'altra auto si prende la scia.
 - **Con gli amici**: fino a 6, uno crea la stanza, sceglie il circuito e manda il link agli altri.
 

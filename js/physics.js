@@ -2,7 +2,8 @@
 // L'auto ha due assi. Ogni asse scivola per conto suo: la forza laterale cresce con l'angolo di deriva
 // fino a un massimo, poi cala. Se cede il davanti l'auto allarga, se cede il dietro parte la derapata.
 // Il peso si sposta in frenata e in accelerazione, e gas e freno consumano parte dell'aderenza dell'asse.
-import { SURFACES, GEARS, LAYOUT, RACE } from './data.js';
+// Le guide sono due, scelte da tune.model: "classica" (classic) e "moderna" (dentro stepCar). Pareti, salti e molle sono in comune.
+import { SURFACES, GEARS, LAYOUT, RACE, CLASSIC } from './data.js';
 
 export const DT = 1 / 60;
 const G = 22; // gravità arcade
@@ -13,8 +14,46 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + 
 const tyre = (x, fall) => { const m = Math.abs(x); return Math.sign(x) * (m < 1 ? m * (1.5 - .5 * m * m) : 1 - fall * (1 - Math.exp(1 - m))); };
 
 // Più si va forte, più l'auto è schiacciata a terra: così gira anche ad alta velocità. PRESS è per (m/s)².
-export const PRESS = .0002;
-export const gripOf = (surf, tune, spec, wet = 0) => (28.5 + (SURFACES[surf].grip - 28.5) * tune.mix) * tune.grip * spec.grip * (1 - wet * (1 - SURFACES[surf].wet));
+const PRESS = .0002, old = tune => tune.model === 'classica';
+export const pressOf = tune => old(tune) ? CLASSIC.press : PRESS;
+export const gripOf = (surf, tune, spec, wet = 0) => (old(tune) ? CLASSIC.grip * (1 + (CLASSIC.surf[surf].grip - 1) * tune.mix) : 28.5 + (SURFACES[surf].grip - 28.5) * tune.mix) * tune.grip * spec.grip * (1 - wet * (1 - SURFACES[surf].wet));
+
+// Guida classica: lo sterzo gira le ruote, senza seguire la strada. A sterzo pieno le ruote davanti cedono subito e la coda si allarga
+// finché le gomme dietro, che oltre un certo angolo tengono sempre uguale, pareggiano: il traverso si ferma lì e si tiene a gas pieno.
+// Lasciando lo sterzo il muso smette di girare e l'auto torna dritta da sola. Niente freno a mano, niente boost, quattro marce.
+function classic(c, input, tune, wet, q, top, assist, dt) {
+  const S = c.spec, K = CLASSIC, lay = LAYOUT[S.layout], side = clamp((Math.abs(q.lat) - q.half + .8) / 1.6, 0, 1), road = q.surf === 'bordo' ? q.road : q.surf; // side: quante ruote sono sull'erba
+  const v0 = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), mu = lerp(gripOf(road, tune, S, wet), gripOf('bordo', tune, S, wet), side) * (1 + K.press * Math.min(v0 * v0, 3000)) * c.load;
+  const turbo = c.turboT > 0 && v0 > 3, u = v0 / top; c.throttle = input.gas; c.boosting = turbo; c.box = K.gears; c.top = top;
+  // --- cambio: automatico, oppure a mano con input.shift (+1 sale, -1 scala)
+  const was = c.gear; c.shift = Math.max(0, c.shift - dt);
+  if (input.manual) c.gear = clamp(c.gear + (input.shift || 0), 1, 4); else if (c.gear < 4 && u > K.gears[c.gear] * .94) c.gear++; else if (c.gear > 1 && u < K.gears[c.gear - 1] * .82) c.gear--;
+  c.gear = Math.min(c.gear, 4); if (c.gear !== was) c.shift = .1;
+  // la coppia sale fino a tre quarti dei giri e cala vicino al limite; oltre il limite il motore frena
+  const x = u / K.gears[c.gear], tq = x > 1 ? -Math.min(1.4, (x - 1) * 9) : x > .86 ? 1 - (x - .86) * 3 : .62 + .38 * clamp((x - .32) / .36, 0, 1);
+  let F = tq > 0 ? input.gas * tq * K.pull[c.gear] * (c.shift > 0 ? .3 : 1) : tq * K.pull[c.gear]; F *= top * S.accel / 14; if (turbo) F = Math.max(F, S.accel * .8 * clamp(1 - u + .24, 0, 1));
+  let stop = 0; if (input.brake > 0) { if (v0 > .5) stop = input.brake * K.brake * top * Math.min(1, mu / 30); else F = -input.brake * 7 * clamp(1 + v0 / 9, 0, 1); }
+  const loose = Math.max(u, 0) * Math.max(u, 0) * K.drag * top + (input.gas > 0 ? 0 : Math.min(K.coast * top, Math.abs(v0) * 2)) + side * 1.2;
+  // freno e gas spostano il peso: frenando la coda si alleggerisce. Chi spinge davanti allarga, chi spinge dietro scoda di più
+  const gas = input.gas * clamp(1.3 - u, 0, 1), muF = mu * .5 * (1 + .12 * input.brake - .1 * gas * lay.front), muR = mu * .5 * (1 - K.tail[0] - .16 * input.brake - gas * K.tail[1] * S.slide);
+  const peak = K.slide, lock = lerp(K.lock[0], K.lock[1], clamp(Math.abs(u), 0, 1) ** .6) * tune.steer * S.turn, wheel = c.steer * lock, cw = Math.cos(wheel), sw = Math.sin(wheel), keep = 1 - Math.min(.8, K.scrub * Math.min(u * u, 1.2) + K.lift * (1 - input.gas)), d = dt / SUB, bend = a => tyre(a / peak, 0);
+  let r = -c.w, ayS = 0, axS = 0;
+  for (let n = 0; n < SUB; n++) {
+    const fx = Math.sin(c.h), fz = Math.cos(c.h); let vf = c.vx * fx + c.vz * fz, vl = c.vx * -fz + c.vz * fx;
+    const V = Math.max(Math.abs(vf), 4), near = clamp(Math.abs(vf) / 14, .3, 1), beta = vf > 2 ? Math.atan2(vl, V) : 0;
+    const Yf = -muF * bend(Math.atan2((vl + ARM * r) * cw - vf * sw, V)), Yr = -muR * bend(Math.atan2(vl - ARM * r * near, V)), ay = Yf * cw + Yr + F * lay.front * sw;
+    let ax = F * (1 - lay.front + lay.front * cw) - Yf * sw * (1 - keep) - Math.sign(vf) * (stop + (Math.abs(vf) > .3 ? loose : 0)) - G * .4 * c.grad;
+    ax += Math.abs((Yf + Yr) * Math.sin(beta)) * keep * Math.sign(vf);
+    if ((stop || !input.gas) && Math.abs(vf) < (stop + loose) * d) { ax = 0; vf = 0; }
+    const path = ay / V * Math.sign(vf || 1), hold = c.steer * path > 0 ? Math.min(1, Math.abs(c.steer) * 1.15) : 0; // lo sterzo tiene la rotazione: lasciandolo, il muso si ferma
+    let yaw = (Yf * cw - Yr) * ARM / INERTIA * near + (path * hold - r) * near * (2 + 4 * assist);
+    const over = Math.abs(beta) - .66; if (over > 0) yaw += Math.sign(beta) * Math.min(over, .6) * 18 * assist; // non ci si gira da soli
+    r += yaw * d; vf += ax * d; vl += ay * d; ayS += ay / SUB; axS += ax / SUB;
+    c.vx = vf * fx + vl * -fz; c.vz = vf * fz + vl * fx; c.h -= r * d; c.x += c.vx * d; c.z += c.vz * d; c.slip = vf > 4 ? beta : 0;
+  }
+  c.w = -r; c.ax += (axS - c.ax) * Math.min(1, 9 * dt); c.ay = ayS; c.wheel = wheel;
+  c.spin = input.gas > .7 && u < .42 && u > -.02 && !input.brake; c.drifting = v0 > 11 && Math.abs(c.slip) > (c.drifting ? .14 : .24); c.pending = 0; c.driftTime = 0; c.rear = 1;
+}
 
 export function createCar(spec, track, at = 0) {
   const c = { spec, boost: 0.35, idx: -1, turboT: 0, slowT: 0, shieldT: 0, item: null, band: 1, draft: 0 }; // draft: quanto è in scia, 0-1
@@ -35,13 +74,14 @@ export function placeOnTrack(c, track, i, lat = 0) {
 // input: { steer -1..1 (destra +), gas 0..1, brake 0..1, hand bool, boost bool }
 export function stepCar(c, input, track, tune, dt = DT) {
   c.events.length = 0;
-  const S = c.spec, q0 = track.query(c.x, c.z, c.idx), sf = SURFACES[q0.surf], lay = LAYOUT[S.layout];
+  const S = c.spec, q0 = track.query(c.x, c.z, c.idx), sf = SURFACES[q0.surf], lay = LAYOUT[S.layout], retro = old(tune);
   c.idx = q0.i; c.surf = q0.surf;
   for (const k of ['turboT', 'slowT', 'shieldT']) c[k] = Math.max(0, c[k] - dt);
-  const top = S.top * tune.speed * sf.speed * c.band * (1 + RACE.draft * c.draft) * (c.slowT > 0 ? 0.72 : 1), assist = tune.assist * S.help;
+  const top = (retro ? lerp(CLASSIC.top[0], S.top, CLASSIC.top[1]) : S.top) * tune.speed * (retro ? CLASSIC.surf[q0.surf] : sf).speed * c.band * (1 + RACE.draft * c.draft) * (c.slowT > 0 ? 0.72 : 1), assist = tune.assist * S.help;
   let hitX = 0;
 
-  if (c.grounded) {
+  if (c.grounded && retro) classic(c, input, tune, track.def.wet, q0, top, assist, dt);
+  else if (c.grounded) {
     const v0 = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), mu = gripOf(q0.surf, tune, S, track.def.wet) * (1 + PRESS * Math.min(v0 * v0, 3000)) * c.load;
     // --- motore, cambio, freni, boost
     c.throttle = input.gas;
@@ -110,7 +150,7 @@ export function stepCar(c, input, track, tune, dt = DT) {
       // velocità dello spigolo verso la parete e braccio della spinta (r positiva = verso destra)
       const r = -c.w, px = fx * u - fz * s, pz = fz * u + fx * s, vpx = c.vx + r * (-fz * u - fx * s), vpz = c.vz + r * (fx * u - fz * s), vn = vpx * nx + vpz * nz, arm = u * rn - s * fn;
       if (vn > 0) {
-        const j = vn * (1 + tune.bounce) / (1 + arm * arm / INERTIA), tx = -nz, tz = nx, vt = c.vx * tx + c.vz * tz, rub = Math.min(Math.abs(vt) * .4, j * .16 / S.mass) * Math.sign(vt);
+        const j = vn * (1 + tune.bounce) / (1 + arm * arm / INERTIA), tx = -nz, tz = nx, vt = c.vx * tx + c.vz * tz, rub = Math.min(Math.abs(vt) * .4, j * (retro ? CLASSIC.scrape : .16 / S.mass)) * Math.sign(vt);
         c.vx -= nx * j + tx * rub; c.vz -= nz * j + tz * rub; c.w = clamp(c.w + j * arm / INERTIA * .55, -2.6, 2.6);
         const vc = c.vx * nx + c.vz * nz; if (vc > 0) { c.vx -= nx * vc; c.vz -= nz * vc; }
         hitX = vn; if (vn > 2.5 && c.wallT === 0) { c.events.push({ type: 'wall', force: vn }); c.wallT = 0.25; c.pending = 0; c.driftTime = 0; }
@@ -154,7 +194,8 @@ export function smoothSteer(c, raw, analog, dt = DT) {
 
 // Marcia e giri motore (0-1), usati dal contagiri e dal suono.
 export function gearbox(c) {
-  let g = c.gear || 0; if (!g) { g = 1; while (g < 5 && c.speed > GEARS[g]) g++; } // la marcia vera; nel replay, dove non è registrata, si ricava dalla velocità
-  const lo = GEARS[g - 1] * 0.55, u = clamp((c.speed - lo) / (GEARS[g] - lo), 0, 1);
+  const T = c.box ? c.box.map(u => u * c.top) : GEARS, n = T.length - 1; // le marce della guida in uso
+  let g = Math.min(c.gear || 0, n); if (!g) { g = 1; while (g < n && c.speed > T[g]) g++; } // la marcia vera; nel replay, dove non è registrata, si ricava dalla velocità
+  const lo = T[g - 1] * 0.55, u = clamp((c.speed - lo) / (T[g] - lo), 0, 1);
   return { gear: c.forward < -0.5 ? 'R' : g, rpm: Math.min(1, 0.14 + 0.72 * u * (g === 5 ? 1.35 : 1) + (c.grounded ? 0 : 0.12) + (c.boosting ? 0.08 : 0)) };
 }

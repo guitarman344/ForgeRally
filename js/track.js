@@ -59,7 +59,7 @@ export function buildTrack(def) {
     let y = p.y + (q.y - p.y) * t, grad = (q.y - p.y) / step;
     const s = p.s + t * step, half = p.half + (q.half - p.half) * t;
     for (const r of ramps) if (s >= r.s0 && s < r.s0 + r.len && lat > r.from && lat < r.to) { y += r.h * (s - r.s0) / r.len; grad += r.h / r.len; }
-    return { i, s, lat, y, grad, tx, tz, half, wall: half + def.verge, surf: Math.abs(lat) > half ? 'bordo' : p.surf };
+    return { i, s, lat, y, grad, tx, tz, half, wall: half + def.verge, surf: Math.abs(lat) > half ? 'bordo' : p.surf, road: p.surf };
   }
   // traiettoria: un elastico teso dentro la pista, poi ammorbidito. La usano gli avversari.
   const lim = i => S[i].half - 1.9; let line = new Float64Array(N); const X = i => S[i].x - S[i].tz * line[i], Z = i => S[i].z + S[i].tx * line[i];

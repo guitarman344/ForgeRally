@@ -31,7 +31,7 @@ export function createRecorder(track) {
     },
     // copia della gara da mostrare: stessi piloti e stesse auto, ma guidati dalla registrazione
     ghost() {
-      const src = race, racers = src.racers.map(r => ({ name: r.name, car: r.car, paint: r.paint, cpu: r.cpu, player: r.player, pos: 1, lap: 0, input: { hand: false }, c: { spec: CARS[r.car], events: [], body: {}, q: null, item: null, turboT: 0 } }));
+      const src = race, racers = src.racers.map(r => ({ name: r.name, car: r.car, paint: r.paint, cpu: r.cpu, player: r.player, pos: 1, lap: 0, input: { hand: false }, c: { spec: CARS[r.car], events: [], body: {}, q: null, item: null, turboT: 0, box: r.c.box, top: r.c.top } }));
       const g = { racers, me: racers[src.racers.indexOf(src.me)], boxes: src.boxes.map(b => ({ ...b })), rocks: src.rocks.map(k => ({ ...k })), order: [...racers], events: [], laps: src.laps, free: src.free, ghost: true, now: 0 };
       const place = (t, i, out) => { const f = Math.max(0, Math.min(n - 1.001, t * HZ)), a = Math.floor(f), u = f - a, [d, o] = at(a), [e, p] = at(Math.min(n - 1, a + 1)), k = i * F; out.x = lerp(d[o + k], e[p + k], u); out.y = lerp(d[o + k + 1], e[p + k + 1], u); out.z = lerp(d[o + k + 2], e[p + k + 2], u); out.h = turn(d[o + k + 3], e[p + k + 3], u); out.idx = d[o + k + 16]; out.air = !(d[o + k + 18] & 1); return out; };
       g.where = (t, r = g.me) => place(t, racers.indexOf(r), {}); g.airAt = (t, r = g.me) => g.where(t, r).air;

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { createServer } from './server.mjs';
 import { connect } from '../js/net.js';
 import { buildTrack } from '../js/track.js';
-import { TUNINGS } from '../js/data.js';
+import { ONLINE } from '../js/data.js';
 import { STAGES } from '../js/stages.js';
 import { createRace } from '../js/race.js';
 import { botInput, newMind } from '../js/bot.js';
 import { DT } from '../js/physics.js';
 
-const PISTA = process.argv[2] || 'tuono', tracks = {}, trackOf = id => tracks[id] ||= buildTrack(STAGES[id]), tune = TUNINGS.moderna, sleep = ms => new Promise(r => setTimeout(r, ms)), server = createServer({ port: 0, laps: 1 });
+const PISTA = process.argv[2] || 'tuono', tracks = {}, trackOf = id => tracks[id] ||= buildTrack(STAGES[id]), tune = ONLINE, sleep = ms => new Promise(r => setTimeout(r, ms)), server = createServer({ port: 0, laps: 1 });
 await new Promise(r => server.web.on('listening', r)); const url = `ws://127.0.0.1:${server.web.address().port}/`;
 
 class SlowSocket { // ritardo da 40 a 90 ms per direzione, senza cambiare l'ordine

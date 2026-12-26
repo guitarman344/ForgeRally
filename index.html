@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Forge Rally</title>
-<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: cinque circuiti tra scogliere, canyon, bosco sotto il temporale e neve di notte, tre giri contro cinque avversari, campionato e prove a tempo con auto fantasma e medaglie. Si sceglie fra tre auto e tre difficoltà, si derapa per caricare il boost e si usano potenziamenti. Tastiera, gamepad o touch su telefono, regolazioni della guida, replay con riprese da TV, grafica 3D moderna con riflessi e pozzanghere.">
+<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: cinque circuiti tra scogliere, canyon, bosco sotto il temporale e neve di notte, tre giri contro cinque avversari, campionato e prove a tempo con auto fantasma e medaglie. Si sceglie fra tre auto e tre difficoltà, due guide, classica di traverso a gas pieno o moderna con freno a mano e boost, e potenziamenti. Tastiera, gamepad o touch su telefono, regolazioni della guida, replay con riprese da TV, grafica 3D moderna con riflessi e pozzanghere.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
@@ -39,13 +39,13 @@
 
 <section id="help" class="panel" hidden aria-label="Come si gioca">
   <h2>Come si gioca</h2>
-  <p>Tre giri contro cinque avversari. Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica. Chi dà gas appena prima del via parte a razzo; chi resta in coda a un'altra auto prende la scia.</p>
+  <p>Tre giri contro cinque avversari. <span class="cl">Tieni giù il gas: a sterzo pieno l'auto si mette di traverso e ci resta, lasciando lo sterzo torna dritta. Un colpo di freno la fa girare di più. </span><span class="mo">Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica. </span>Chi dà gas appena prima del via parte a razzo; chi resta in coda a un'altra auto prende la scia.</p>
   <div class="cols">
-    <dl class="tc"><div><dt>Pollice sinistro</dt><dd>sterzo, scorrendo ai lati</dd></div><div><dt>Gas</dt><dd>accelera</dd></div><div><dt>Freno</dt><dd>frena e va indietro</dd></div><div><dt>Derapa</dt><dd>gas e freno a mano insieme</dd></div><div><dt>Boost</dt><dd>gas e boost insieme</dd></div><div><dt>Riquadro in alto</dt><dd>usa il potenziamento</dd></div></dl>
-    <dl class="kb"><div><dt>WASD o frecce</dt><dd>guida</dd></div><div><dt>Spazio</dt><dd>freno a mano</dd></div><div><dt>Maiuscolo</dt><dd>boost</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>C</dt><dd>cambia vista</dd></div><div><dt>B</dt><dd>guarda indietro</dd></div><div><dt>N</dt><dd>note delle curve</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>Esc</dt><dd>pausa</dd></div><div><dt>T</dt><dd>regolazioni</dd></div><div><dt>M</dt><dd>audio</dd></div></dl>
+    <dl class="tc"><div><dt>Pollice sinistro</dt><dd>sterzo, scorrendo ai lati</dd></div><div><dt>Gas</dt><dd>accelera</dd></div><div><dt>Freno</dt><dd>frena e va indietro</dd></div><div class="mo"><dt>Derapa</dt><dd>gas e freno a mano insieme</dd></div><div class="mo"><dt>Boost</dt><dd>gas e boost insieme</dd></div><div><dt>Riquadro in alto</dt><dd>usa il potenziamento</dd></div></dl>
+    <dl class="kb"><div><dt>WASD o frecce</dt><dd>guida</dd></div><div class="mo"><dt>Spazio</dt><dd>freno a mano</dd></div><div class="mo"><dt>Maiuscolo</dt><dd>boost</dd></div><div class="cl"><dt>Maiusc destro o X</dt><dd>marcia su, col cambio manuale</dd></div><div class="cl"><dt>Maiusc sinistro o Z</dt><dd>marcia giù</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>C</dt><dd>cambia vista</dd></div><div><dt>B</dt><dd>guarda indietro</dd></div><div><dt>N</dt><dd>note delle curve</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>Esc</dt><dd>pausa</dd></div><div><dt>T</dt><dd>regolazioni</dd></div><div><dt>M</dt><dd>audio</dd></div></dl>
     <ul id="items"></ul>
   </div>
-  <p><span class="kb">Gamepad: grilletti per gas e freno, A freno a mano, B boost, X potenziamento, Y torna in pista, RB cambia vista, LB guarda indietro. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso. Le frecce in alto sono le note: il numero va da 1, curva stretta, a 6, da fare in pieno.</p>
+  <p><span class="kb">Gamepad: grilletti per gas e freno, <span class="mo">A freno a mano, B boost, </span>X potenziamento, Y torna in pista, RB cambia vista, LB guarda indietro<span class="cl"> (col cambio manuale: marcia su e giù)</span>. Guida classica o moderna e cambio si scelgono con T, durante la gara. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso. Le frecce in alto sono le note: il numero va da 1, curva stretta, a 6, da fare in pieno.</p>
   <button id="helpClose">Chiudi</button>
 </section>
 
@@ -102,9 +102,10 @@
 
 <button id="tuneBtn" aria-expanded="false" aria-controls="tune" hidden>Regolazioni</button>
 <aside id="tune" hidden aria-label="Regolazioni della guida">
-  <div id="presets"><button data-p="moderna">Forge Rally</button><button data-p="anni90">Anni '90</button></div>
+  <div id="presets"><button data-p="classica">Classica</button><button data-p="moderna">Moderna</button></div>
   <div id="sliders"></div>
   <div id="gfx" role="group" aria-label="Qualità dell'immagine"><span>Grafica</span><button data-g="auto">Auto</button><button data-g="alta">Alta</button><button data-g="leggera">Leggera</button></div>
+  <button id="gearOpt" class="alt kb cl"></button>
   <button id="autoBrake" class="alt tc"></button>
   <button id="copy" class="alt">Copia valori</button>
 </aside>

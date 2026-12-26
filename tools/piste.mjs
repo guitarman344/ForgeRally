@@ -1,12 +1,12 @@
 // Controlla i circuiti: raggi, tratti troppo vicini, tempi sul giro della CPU. Con un percorso come argomento disegna anche le mappe in SVG.
 import { writeFileSync } from 'node:fs';
 import { STAGES } from '../js/stages.js';
-import { CARS, TUNINGS } from '../js/data.js';
+import { CARS, ONLINE } from '../js/data.js';
 import { buildTrack } from '../js/track.js';
 import { createCar, stepCar, smoothSteer } from '../js/physics.js';
 import { botInput } from '../js/bot.js';
 
-const tune = TUNINGS.moderna, out = []; let bad = 0;
+const tune = ONLINE, out = []; let bad = 0;
 for (const [id, def] of Object.entries(STAGES)) {
   const T = buildTrack(def), S = T.samples, N = T.N; let tight = 99, near = [1e9, 0, 0], climb = 0;
   S.forEach((p, i) => { if (Math.abs(p.k) > 1e-4) tight = Math.min(tight, 1 / Math.abs(p.k)); climb = Math.max(climb, Math.abs(S[(i + 1) % N].y - p.y) / T.step); for (let j = i + 40; j < N && j - i < N - 40; j++) { const d = Math.hypot(p.x - S[j].x, p.z - S[j].z); if (d < near[0]) near = [d, i / N, j / N]; } });

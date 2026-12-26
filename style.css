@@ -78,6 +78,7 @@ html.touch body{overscroll-behavior:none;position:fixed;inset:0}html.touch.pause
 #music1{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font-size:15px;min-height:44px;padding:0 13px;background:#120d0ab3;color:var(--paper);border-color:#ffffff40;text-shadow:none}
 
 /* stanza per le gare con gli amici */
+html.classica .mo,html:not(.classica) .cl,.classica [data-k=boost],.classica [data-k=hand]{display:none!important}html.classica #pedals{grid-template:"i i" calc(var(--u)*.62) "f g" calc(var(--u)*1.3)/calc(var(--u)*.92) calc(var(--u)*1.12)}
 .online #restart,.online #replay2,.online #presets,.online #sliders,.online #copy{display:none!important}
 #lobby{width:min(460px,calc(100% - 24px))}#lobby h2{font-size:clamp(32px,6vw,46px)}#join,#room{display:grid;gap:10px}#join label{color:var(--yel)}#lobbyMsg:empty{display:none}#lobbyMsg{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #lobby input{width:100%;min-height:46px;padding:0 12px;border:2px solid #ffffff40;background:#2b231d;color:var(--paper);font:20px/1 "Trebuchet MS",Verdana,sans-serif}#lobby #code{text-transform:uppercase;letter-spacing:.3em}.enter{display:grid;grid-template-columns:1fr auto;gap:8px}
