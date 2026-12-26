@@ -17,16 +17,16 @@ for f in js/*.js server/server.mjs; do node --check "$f"; done
 
 echo "== gioco -> $URL"
 if $SSH aessestudio true 2>/dev/null; then
-  [ -n "$N" ] || $SSH aessestudio "mkdir -p $DIR/js $DIR/lib $DIR/fonts $DIR/img $DIR/voce"   # su Aruba rsync non crea le cartelle nuove
+  [ -n "$N" ] || $SSH aessestudio "mkdir -p $DIR/js $DIR/lib $DIR/fonts $DIR/img"   # su Aruba rsync non crea le cartelle nuove
   if [ -n "$N" ] && ! $SSH aessestudio "test -d $DIR"; then echo "prima pubblicazione: carica tutto"
   else
-    for d in lib fonts img voce js; do rsync -rci $N --exclude .DS_Store "$d/" "aessestudio:$DIR/$d/"; done
+    for d in lib fonts img js; do rsync -rci $N --exclude .DS_Store "$d/" "aessestudio:$DIR/$d/"; done
     rsync -ci $N style.css web/.htaccess "aessestudio:$DIR/"
     rsync -ci $N index.html "aessestudio:$DIR/"
   fi
 else
   echo "SSH non disponibile: carico via FTPS"
-  for d in lib fonts img voce js; do python3 -I "$FTP_SYNC" "$d" "$DIR/$d" $N; done
+  for d in lib fonts img js; do python3 -I "$FTP_SYNC" "$d" "$DIR/$d" $N; done
   for f in style.css web/.htaccess index.html; do python3 -I "$FTP_SYNC" "$f" "$DIR" $N; done
 fi
 
@@ -41,7 +41,7 @@ else echo "nipogi non raggiungibile: server delle gare NON aggiornato"; fi
 
 echo "== verifica online"
 T=$(mktemp); trap 'rm -f "$T"' EXIT; BAD=0
-for f in index.html style.css js/*.js lib/*.js fonts/*.woff2 img/*.webp voce/*; do
+for f in index.html style.css js/*.js lib/*.js fonts/*.woff2 img/*.webp; do
   U=$URL$f; [ "$f" != index.html ] || U=$URL   # /index.html viene rimandato alla cartella
   curl -fsS -m 60 -o "$T" "$U" && cmp -s "$f" "$T" || { echo "diverso online: $f"; BAD=1; }
 done

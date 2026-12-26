@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { CARS, STATS, RACE, TUNINGS, SURFACES, ITEMS, DIFFICULTY } from './data.js';
 import { STAGES, LOOK } from './stages.js';
 import { buildTrack } from './track.js';
-import { buildNotes, createReader, words, label } from './notes.js';
+import { buildNotes, nextNotes } from './notes.js';
 import { gearbox, DT } from './physics.js';
 import { createRace } from './race.js';
 import { cornerLimit } from './bot.js';
@@ -35,8 +35,8 @@ const tune = { ...TUNINGS.moderna };
 for (const [k, , lo, hi] of SLIDERS) if (Number.isFinite(saved.tune?.[k])) tune[k] = clamp(saved.tune[k], lo, hi);
 if (saved.track !== TRACK_ID) { saved.track = TRACK_ID; saved.best = {}; } // pista cambiata: i vecchi record non valgono più
 delete saved.lines; if (!GFX[saved.gfx]) saved.gfx = 'auto'; if (!CARS[saved.car]) saved.car = 'mulo'; if (!DIFFICULTY[saved.level]) saved.level = 'facile';
-const CUP = ['costa', 'stagioni', 'mesa', 'tuono', 'orso'], MEDAL = ['oro', 'argento', 'bronzo'], CAMS = { vicina: 'vicina', lontana: 'lontana', cofano: 'dal cofano', paraurti: 'dal paraurti' }, READ = { voce: 'voce e note', scritte: 'solo note', no: 'no' };
-if (!Object.hasOwn(STAGES, saved.stage)) saved.stage = 'costa'; if (!CAMS[saved.cam]) saved.cam = 'vicina'; if (!READ[saved.notes]) saved.notes = 'voce'; if (!(saved.cup?.i < CUP.length)) delete saved.cup;
+const CUP = ['costa', 'stagioni', 'mesa', 'tuono', 'orso'], MEDAL = ['oro', 'argento', 'bronzo'], CAMS = { vicina: 'vicina', lontana: 'lontana', cofano: 'dal cofano', paraurti: 'dal paraurti' };
+if (!Object.hasOwn(STAGES, saved.stage)) saved.stage = 'costa'; if (!CAMS[saved.cam]) saved.cam = 'vicina'; if (!(saved.cup?.i < CUP.length)) delete saved.cup;
 
 async function boot() {
   const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600; // telefono: texture e piante alleggerite
@@ -49,14 +49,14 @@ async function boot() {
   const shine = { env: null, small, probes: null, track: null, world: null, night: false, eye: cam.position }, dust = createDust(scene, T.puff, small ? 500 : 900), skids = createSkids(scene), views = createViews(scene, dust, skids, calm, shine), air = createAir(scene, small ? 240 : 620), rain = createRain(scene, small ? 520 : 1500), audio = createAudio(), hud = createHud($('hud'));
 
   // --- circuito: cambiandolo si smonta il mondo vecchio e si costruisce il nuovo, con la sua luce e il suo tempo
-  let stage = '', def = null, light = LOOK, track = null, world = null, props = null, sky = null, envRT = null, reader = null, rec = null, director = null, storm = { wait: 4, t: 9, boom: 0 };
+  let stage = '', def = null, light = LOOK, track = null, world = null, props = null, sky = null, envRT = null, notes = [], rec = null, director = null, storm = { wait: 4, t: 9, boom: 0 };
   function setStage(id) {
     world?.dispose(); props?.dispose(); shine.probes?.dispose(); envRT?.dispose(); sky?.free(); views.hide(); dust.clear(); skids.clear(); if (STAGES[id].look?.night) { dust.dim.setRGB(.26, .33, .46); skids.dim.setRGB(.13, .17, .26); } else { dust.dim.set(0xffffff); skids.dim.setScalar(STAGES[id].look?.rain ? .4 : 1); } rain.on = false; beam.visible = false;
     stage = id; def = STAGES[id]; const L = light = { ...LOOK, ...def.look }; track = shine.track = buildTrack(def); setLook(L, def.wet); T.free([...new Set(track.samples.map(p => p.zone))]); sky = T.sky(SUN, L); envRT = pm.fromEquirectangular(sky); shine.env = envRT.texture; shine.night = L.night;
     hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; sun.color.set(L.sunColor); sun.intensity = L.sunPower; sunDir.copy(SUN).multiplyScalar(90);
     const ground = new THREE.Group(), things = new THREE.Group(); scene.add(ground); world = shine.world = buildWorld(ground, track, T, { small, env: shine.env, sky, night: L.night });
     world.showAll(); bakeSun(renderer, scene, world.box, small ? 2560 : 4096); shine.probes = createProbes(renderer, scene, track, world, small ? 14 : 26, small ? 64 : 128);
-    scene.add(things); props = createProps(things, track, T, dust); views.relight(); beam.visible = L.night; reader = createReader(buildNotes(track), track.length); hud.setTrack(track); rec = createRecorder(track); director = createDirector(track, world, calm); audio.setSong(def.song); storm = { wait: 3, t: 9, boom: 0 };
+    scene.add(things); props = createProps(things, track, T, dust); views.relight(); beam.visible = L.night; notes = buildNotes(track); hud.setTrack(track); rec = createRecorder(track); director = createDirector(track, world, calm); audio.setSong(def.song); storm = { wait: 3, t: 9, boom: 0 };
   }
   // cambio con schermata di attesa. Le richieste si mettono in fila: l'ultima vince
   let last = 0, loading = false, queue = Promise.resolve(); const pause2 = ms => new Promise(r => setTimeout(r, ms));
@@ -76,9 +76,8 @@ async function boot() {
   const arrow = new THREE.Group(); { const p = new THREE.Shape(), a0 = Math.PI * .98, a1 = Math.PI * .3; p.absarc(0, 0, 1.16, a0, a1, true); p.lineTo(Math.cos(a1) * 1.5, Math.sin(a1) * 1.5); p.lineTo(Math.cos(a1 - .62) * 1.02, Math.sin(a1 - .62) * 1.02); p.lineTo(Math.cos(a1) * .42, Math.sin(a1) * .42); p.lineTo(Math.cos(a1) * .74, Math.sin(a1) * .74); p.absarc(0, 0, .74, a1, a0, false); p.closePath();
     const g = new THREE.ExtrudeGeometry(p, { depth: .22, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 1, curveSegments: 14 }).translate(0, -.55, -.11), o = { depthTest: true, fog: false, transparent: true }; arrow.add(new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ color: 0xffc21f, emissive: 0x553300, ...o }), new THREE.MeshStandardMaterial({ color: 0xb06a10, ...o })])); arrow.children[0].renderOrder = 9; arrow.visible = false; cam.add(arrow); }
   let state = 'title', race = null, cars = [], car = null, mine = null, free = false, count = 0, msg = '', msgT = 0, arrowT = 0, wrong = 0, shake = 0, endT = 0, camH = 0, camReady = false, online = null; // online: { net, at } durante una gara con gli amici
-  let cup = null /* campionato in corso: { i, pts, level } */, behind = false, gasAt = 9, gasWas = false, airT = 0, posWas = 0, lastSay = {};
+  let cup = null /* campionato in corso: { i, pts, level } */, behind = false, gasAt = 9, gasWas = false;
   const lap = createGhostLap(), ghosts = {}; let ghost = null;
-  const comment = (id, wait = 18, rank = 0) => { if (saved.notes !== 'voce' || state === 'title' || race.time - (lastSay[id] ?? -99) < wait) return; if (audio.talk([id], rank)) lastSay[id] = race.time; }
   const camPos = new THREE.Vector3(), look = new THREE.Vector3(), me = () => race.me;
   const show = (id, on) => { $(id).hidden = !on; }, fmt = hud.fmt, say = (t, sec = 1.2) => { msg = t; msgT = sec; };
   const isPreset = () => Object.keys(TUNINGS).find(p => SLIDERS.every(([k]) => Math.abs(TUNINGS[p][k] - tune[k]) < .005)) || 'libera';
@@ -86,14 +85,14 @@ async function boot() {
   const setKey = () => (online ? 'moderna' : isPreset()) + (saved.car === 'mulo' ? '' : '-' + saved.car), bestKey = () => (stage === 'stagioni' ? '' : stage + ':') + setKey();
   const medal = t => { const k = def.times.findIndex(m => t <= m); return k < 0 ? null : MEDAL[k]; }, medalOf = id => { const L = Object.entries(saved.best).filter(([k]) => (k.includes(':') ? k.split(':')[0] : 'stagioni') === id && !k.includes('libera')).map(e => e[1]); if (!L.length) return { t: 0, m: '' }; const t = Math.min(...L), k = STAGES[id].times.findIndex(x => t <= x); return { t, m: k < 0 ? '' : MEDAL[k] }; };
 
-  function load(options) { race = createRace(track, { car: saved.car, difficulty: saved.level, ...options }); cars = views.build(race); car = race.me.c; mine = cars.at(-1); props.bind(race); camReady = false; shake = 0; behind = false; airT = 0; posWas = race.me.pos; lastSay = {}; reader.seek(track.samples[car.idx].s); lap.load(stage, setKey(), saved.best[bestKey()] || 0); if (ghost) ghost.group.visible = false; ghost = race.free && lap.has ? ghosts[saved.car] ||= (g => { scene.add(g.group); return g; })(createGhost(saved.car)) : null; audio.cast(race.racers.map(r => r.car)); }
+  function load(options) { race = createRace(track, { car: saved.car, difficulty: saved.level, ...options }); cars = views.build(race); car = race.me.c; mine = cars.at(-1); props.bind(race); camReady = false; shake = 0; behind = false; lap.load(stage, setKey(), saved.best[bestKey()] || 0); if (ghost) ghost.group.visible = false; ghost = race.free && lap.has ? ghosts[saved.car] ||= (g => { scene.add(g.group); return g; })(createGhost(saved.car)) : null; audio.cast(race.racers.map(r => r.car)); }
   const setOnline = to => { online = to; document.documentElement.classList.toggle('online', !!to); $('again').textContent = to ? 'Stanza' : cup ? 'Avanti' : 'Ancora'; show('restart', !cup && !to); $('pause').firstElementChild.textContent = to ? 'La gara continua' : 'Pausa'; };
   function attract() { cup = null; setOnline(null); load({ laps: 999, difficulty: 'normale' }); race.auto = race.started = true; state = 'title'; audio.quiet(); audio.mood('menu'); msgT = 0; for (const id of ['pause', 'results', 'tuneBtn', 'tune', 'touch', 'pauseBtn']) show(id, false); show('title', true); syncStages(); }
   // m: messaggio di via del server, solo nelle gare con gli amici
   function start(isFree = free, m = null) { if (m) cup = null; const id = m ? (Object.hasOwn(STAGES, m.stage) ? m.stage : 'stagioni') : cup ? CUP[cup.i] : saved.stage; if (id !== stage || loading) change(id).then(() => begin(isFree, m)); else begin(isFree, m); }
   function begin(isFree, m) {
     if (R) { R = null; cam.near = .3; tv.show(false); } if (!m) lobby.close(); setOnline(m && { net: lobby.net, at: m.at });
-    free = isFree; if (cup) saved.level = cup.level; load(m ? { grid: lobby.net.grid(m), difficulty: m.level, laps: m.laps } : { free }); race.remote = !!m; pendingUse = false; gasAt = 9; gasWas = false; rec.start(race); count = 3.2; if (light.rain) comment('rain', 0); else if (light.night) comment('night', 0); state = 'count'; endT = 0; msgT = 0; for (const id of ['title', 'pause', 'results', 'help', 'tune']) show(id, false); document.documentElement.classList.remove('paused'); for (const id of ['tuneBtn', 'touch', 'pauseBtn']) show(id, true); resize(); audio.start(); audio.mood('gara'); input.clear(); document.activeElement?.blur?.();
+    free = isFree; if (cup) saved.level = cup.level; load(m ? { grid: lobby.net.grid(m), difficulty: m.level, laps: m.laps } : { free }); race.remote = !!m; pendingUse = false; gasAt = 9; gasWas = false; rec.start(race); count = 3.2; state = 'count'; endT = 0; msgT = 0; for (const id of ['title', 'pause', 'results', 'help', 'tune']) show(id, false); document.documentElement.classList.remove('paused'); for (const id of ['tuneBtn', 'touch', 'pauseBtn']) show(id, true); resize(); audio.start(); audio.mood('gara'); input.clear(); document.activeElement?.blur?.();
   }
   const muted = () => { const on = audio.toggle(); setTimeout(syncSound, 250); return on; }, syncSound = () => { $('sound').textContent = 'Audio: ' + audio.state; };
   const again = () => { if (cup) return nextRound(); if (!online) return start(); attract(); lobby.back(); }, quit = () => { lobby.close(); if (stage === saved.stage) attract(); else change(saved.stage).then(attract); };
@@ -106,11 +105,11 @@ async function boot() {
   const act = a => {
     if (state === 'replay') { if (a === 'pause' || a === 'padstart') closeReplay(); else if (a === 'mute') muted(); return; }
     const menu = state === 'title' && $('help').hidden && !lobby.shown, over = !$('results').hidden;
-    if (loading) return; if (a === 'view') { if (state === 'title') return; const K = Object.keys(CAMS); saved.cam = K[(K.indexOf(saved.cam) + 1) % K.length]; store(); syncOpts(); camReady = false; if (state !== 'pause') say('Vista ' + CAMS[saved.cam], .8); else draw(0, 1); return; } if (a === 'notes') { const K = Object.keys(READ); saved.notes = K[(K.indexOf(saved.notes) + 1) % K.length]; store(); audio.setVoice(saved.notes === 'voce'); syncOpts(); if (state === 'drive') say('Navigatore: ' + READ[saved.notes], .9); return; }
+    if (loading) return; if (a === 'view') { if (state === 'title') return; const K = Object.keys(CAMS); saved.cam = K[(K.indexOf(saved.cam) + 1) % K.length]; store(); syncOpts(); camReady = false; if (state !== 'pause') say('Vista ' + CAMS[saved.cam], .8); else draw(0, 1); return; } if (a === 'notes') { saved.notes = saved.notes === 'no' ? 'si' : 'no'; store(); syncOpts(); return; }
     if (a === 'blur') { if (!online) pause(true); } else if (a === 'mute') { const on = muted(); say(on ? 'Audio attivo' : 'Audio spento', .8); }
     else if (a === 'pause') { if (!$('help').hidden) show('help', false); else if (lobby.shown) lobby.close(); else if (over) quit(); else pause(!paused()); }
     else if (a === 'tune') toggleTune(); else if (a === 'enter' || a === 'padstart') { if (menu) start(false); else if (over) again(); else if (a === 'padstart') pause(false); }
-    else if (a === 'reset') { if (over) again(); else if (state === 'drive') { race.reset(); mine.old = null; camReady = false; reader.seek(track.samples[car.idx].s); } }
+    else if (a === 'reset') { if (over) again(); else if (state === 'drive') { race.reset(); mine.old = null; camReady = false; } }
     else if (a === 'item' && state === 'drive') { if (car.item) { pendingUse = true; } else if (!free) audio.denied(); }
   };
   // da dove si ascolta: la telecamera. heard: quanto si sente un punto, side: da che lato
@@ -119,7 +118,7 @@ async function boot() {
   const touch = createTouch(act), input = createInput(act, touch);
   let pendingUse = false;
   $('go').onclick = () => start(false); $('cup').onclick = () => { cup = saved.cup ||= { i: 0, pts: {}, level: saved.level }; store(); start(false); }; $('viewBtn').onclick = e => { act('view'); e.currentTarget.blur(); }; for (const [id, a] of [['camOpt', 'view'], ['notesOpt', 'notes']]) $(id).onclick = () => act(a);
-  const syncOpts = () => { $('camOpt').textContent = 'Vista: ' + CAMS[saved.cam]; $('notesOpt').textContent = 'Navigatore: ' + READ[saved.notes]; }; audio.setVoice(saved.notes === 'voce'); syncOpts(); $('free').onclick = () => start(true); for (const id of ['restart', 'again']) $(id).onclick = again; for (const id of ['menuBtn', 'menuBtn2']) $(id).onclick = quit; $('resume').onclick = () => pause(false); $('pauseBtn').onclick = () => pause(true); $('sound').onclick = muted;
+  const syncOpts = () => { $('camOpt').textContent = 'Vista: ' + CAMS[saved.cam]; $('notesOpt').textContent = 'Note curve: ' + (saved.notes === 'no' ? 'no' : 'sì'); }; syncOpts(); $('free').onclick = () => start(true); for (const id of ['restart', 'again']) $(id).onclick = again; for (const id of ['menuBtn', 'menuBtn2']) $(id).onclick = quit; $('resume').onclick = () => pause(false); $('pauseBtn').onclick = () => pause(true); $('sound').onclick = muted;
   const syncMusic = () => { for (const id of ['music1', 'music2']) $(id).textContent = 'Musica: ' + (saved.music === false ? 'no' : 'sì'); }; for (const id of ['music1', 'music2']) $(id).onclick = () => { saved.music = saved.music === false; store(); audio.setMusic(saved.music); syncMusic(); }; audio.setMusic(saved.music !== false); syncMusic();
   audio.setRoute(saved.route || 'diretta'); $('mute').onclick = () => { $('earMsg').textContent = ''; show('ears', true); }; $('earsClose').onclick = () => show('ears', false);
   document.querySelectorAll('#ears [data-t]').forEach(b => b.onclick = () => audio.test(+b.dataset.t));
@@ -181,7 +180,7 @@ async function boot() {
 
   function drawHud() {
     if (state === 'title') { hud.draw(null); return; } const r = me(), g = gearbox(car), at = race.order.indexOf(r), gap = o => o && Math.abs(o.prog - r.prog) / Math.max(car.speed, 9);
-    hud.draw({ free, lap: clamp(r.lap, 1, free ? 999 : race.laps), laps: race.laps, lapT: r.lap ? r.lapT : 0, total: r.done || race.time, best: saved.best[bestKey()], delta: r.lap && !r.dirty ? lap.delta(car.q.s, r.lapT) : null, goal: free ? def.times : null, notes: saved.notes === 'no' || r.done || state === 'count' ? [] : reader.next(car.q.s, 3).filter(o => o.d < 260).map(o => ({ d: o.d, n: o.n, text: label(o.n) })), draft: car.draft, last: r.last, pos: r.pos, count: race.racers.length,
+    hud.draw({ free, lap: clamp(r.lap, 1, free ? 999 : race.laps), laps: race.laps, lapT: r.lap ? r.lapT : 0, total: r.done || race.time, best: saved.best[bestKey()], delta: r.lap && !r.dirty ? lap.delta(car.q.s, r.lapT) : null, goal: free ? def.times : null, notes: saved.notes === 'no' || r.done || state === 'count' ? [] : nextNotes(notes, track.length, car.q.s).filter(o => o.d < 260), draft: car.draft, last: r.last, pos: r.pos, count: race.racers.length,
       ahead: race.order[at - 1] && { name: race.order[at - 1].name, gap: gap(race.order[at - 1]) }, behind: race.order[at + 1] && { name: race.order[at + 1].name, gap: gap(race.order[at + 1]) }, dots: race.racers.map(o => ({ x: o.c.x, z: o.c.z, color: o.paint[0], me: o === r })), item: car.item, shield: car.shieldT / ITEMS.guscio.time, slowed: car.slowT > 0,
       rpm: state === 'count' || (state === 'pause' && pause.from === 'count') ? .14 + car.throttle * .5 : g.rpm, gear: race.started ? g.gear : '-', kmh: car.speed * 3.6, boost: car.boost, pending: car.pending, surf: car.grounded ? SURFACES[car.surf].name : 'In volo', msg: msgT > 0 ? msg : '', right: touch.on ? 58 : 44, touch: touch.on, lift });
     touch.item(car.item);
@@ -196,7 +195,7 @@ async function boot() {
   function award() { cup.last = Object.fromEntries(race.order.map((r, i) => [r.name, RACE.points[i]])); for (const n in cup.last) cup.pts[n] = (cup.pts[n] || 0) + cup.last[n]; cup.i++; cup.final = cup.i >= CUP.length; if (cup.final) delete saved.cup; else saved.cup = { i: cup.i, pts: cup.pts, level: cup.level }; store(); $('again').textContent = cup.final ? 'Classifica finale' : 'Prossima gara'; }
   function nextRound() {
     if (!cup.final) { if ($('results').hidden) return; delete cup.last; return start(false); } if (cup.shown) return quit(); cup.shown = true; const L = table(), k = L.findIndex(e => e[0] === 'Tu') + 1, t = $('rows'); $('place').textContent = k === 1 ? 'Campione!' : k + '° in campionato'; $('colCar').textContent = 'Punti'; t.textContent = '';
-    L.forEach(([n, p], i) => { const tr = document.createElement('tr'); if (n === 'Tu') tr.className = 'me'; for (const v of [i + 1, n, p, '', '']) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } t.append(tr); }); $('recap').textContent = k === 1 ? 'Cinque circuiti, un solo nome in cima.' : k < 4 ? 'Sul podio dopo cinque gare.' : 'Ci si riprova: il titolo resta in palio.'; $('again').textContent = 'Menu'; show('replay1', false); show('menuBtn2', false); $('results').classList.add('finale'); state = 'ended'; audio.talk([k === 1 ? 'cup' : k < 4 ? 'podium' : 'lose'], 2); if (k === 1) audio.place();
+    L.forEach(([n, p], i) => { const tr = document.createElement('tr'); if (n === 'Tu') tr.className = 'me'; for (const v of [i + 1, n, p, '', '']) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } t.append(tr); }); $('recap').textContent = k === 1 ? 'Cinque circuiti, un solo nome in cima.' : k < 4 ? 'Sul podio dopo cinque gare.' : 'Ci si riprova: il titolo resta in palio.'; $('again').textContent = 'Menu'; show('replay1', false); show('menuBtn2', false); $('results').classList.add('finale'); state = 'ended'; if (k === 1) audio.place();
   }
   let accT = 0, sharp = 1; // nitidezza regolata da sola in base alla fluidità
   let lift = 0; // in verticale il tachimetro sta sopra lo sterzo
@@ -221,9 +220,9 @@ async function boot() {
 
   function onLap(r) {
     if (r !== me()) return; if (r.lap < 2) { lap.start(); return; } const k = bestKey(), b = saved.best[k];
-    if (!r.dirty && (!b || r.last < b)) { const was = b && medal(b), now = medal(r.last); saved.best[k] = r.last; r.record = true; store(); lap.keep(r.last); say(now && now !== was ? 'Medaglia di ' + now + '!' : 'Record!', 1.8); if (!r.done) comment('rec', 5, 2); if (free) ghost = ghosts[saved.car] ||= (g => { scene.add(g.group); return g; })(createGhost(saved.car)); } else if (!r.done) { const end = !free && r.lap === race.laps; say(end ? 'Ultimo giro!' : fmt(r.last), 1.8); if (end) comment('last', 5, 2); }
+    if (!r.dirty && (!b || r.last < b)) { const was = b && medal(b), now = medal(r.last); saved.best[k] = r.last; r.record = true; store(); lap.keep(r.last); say(now && now !== was ? 'Medaglia di ' + now + '!' : 'Record!', 1.8); if (free) ghost = ghosts[saved.car] ||= (g => { scene.add(g.group); return g; })(createGhost(saved.car)); } else if (!r.done) say(!free && r.lap === race.laps ? 'Ultimo giro!' : fmt(r.last), 1.8);
     r.dirty = false; lap.start(); audio.lap();
-    if (r.done && state === 'drive') { state = 'finish'; endT = 0; say(r.pos === 1 ? 'Vittoria!' : r.pos + '° posto', 2.6); audio.place(); if (cup) award(); setTimeout(() => { if (state === 'finish') comment(r.pos === 1 ? 'win' : r.pos < 4 ? 'podium' : 'lose', 0, 2); }, 700); }
+    if (r.done && state === 'drive') { state = 'finish'; endT = 0; say(r.pos === 1 ? 'Vittoria!' : r.pos + '° posto', 2.6); audio.place(); if (cup) award(); }
   }
   // sul telefono non si frena quasi mai: prima delle curve l'auto alleggerisce il gas e frena da sola quanto basta
   function helped(i) {
@@ -234,7 +233,7 @@ async function boot() {
     const title = state === 'title', i = online && paused() ? { raw: 0, gas: 0, brake: 0 } : helped(window.__in || input.read()); for (const v of cars) v.save();
     if (state === 'count') {
       const a = Math.ceil(count); count = online ? online.at - online.net.now() : count - DT; const b = Math.ceil(count); if (b !== a && b > 0 && b <= 3) { say(String(b), .9); audio.count(false); } car.throttle = i.gas; if (i.gas > .5 && !gasWas) gasAt = count; gasWas = i.gas > .5;
-      if (count > 0) return; state = 'drive'; race.started = true; audio.count(true); if (gasWas && gasAt < .42) { race.launch(); say('Partenza perfetta!', 1.1); audio.perfect(); input.kick(.6, .8, 260); comment('launch', 0, 2); } else { say('Via!', .8); comment('go', 0, 2); }
+      if (count > 0) return; state = 'drive'; race.started = true; audio.count(true); if (gasWas && gasAt < .42) { race.launch(); say('Partenza perfetta!', 1.1); audio.perfect(); input.kick(.6, .8, 260); } else say('Via!', .8);
     }
     race.events.length = 0; // quelli del passo prima sono già stati mostrati: senza questa riga un potenziamento si ripeteva all'infinito
     if (online) online.net.pull(race, online.at, track, rules());
@@ -248,21 +247,19 @@ async function boot() {
       if (e.type === 'use') { if (e.kind === 'onda') props.wave(e.r.c.x, e.r.c.y, e.r.c.z); if (loud) audio.use(e.kind, mineToo ? 1 : heard(e.r.c)); }
       if (e.type === 'pick' && mineToo && !title) { audio.pick(); if (car.item) say(ITEMS[car.item].name, .7); }
       if (e.type === 'pad' && loud && mineToo) { audio.pad(); input.kick(.3, .6, 180); }
-      if (e.type === 'draft' && mineToo && !title) { say('In scia!', .7); comment('draft', 30); }
+      if (e.type === 'draft' && mineToo && !title) say('In scia!', .7);
       if (e.type === 'slowed' && loud && mineToo) { audio.slowed(); say('Rallentato!', .9); }
       if (e.type === 'block' && loud) { audio.block(mineToo ? 1 : heard(e.r.c)); if (mineToo) say('Parato!', .8); }
-      if (e.type === 'bump') { for (let k = 0; k < 6; k++) dust.emit(e.x, e.y, e.z, (Math.random() - .5) * 8, Math.random() * 4, (Math.random() - .5) * 8, .12, .4, 0xffd27a, { alpha: .95, grow: 0, heavy: true }); if (loud) audio.wall(e.force, mineToo ? 1 : heard(e), side(e)); if (mineToo) { shake = Math.max(shake, Math.min(1, e.force / 12)); if (!title) { input.kick(Math.min(1, .25 + e.force / 11), .5, 170); if (e.force > 8) comment(Math.random() < .5 ? 'hit1' : 'hit2', 40); } } }
+      if (e.type === 'bump') { for (let k = 0; k < 6; k++) dust.emit(e.x, e.y, e.z, (Math.random() - .5) * 8, Math.random() * 4, (Math.random() - .5) * 8, .12, .4, 0xffd27a, { alpha: .95, grow: 0, heavy: true }); if (loud) audio.wall(e.force, mineToo ? 1 : heard(e), side(e)); if (mineToo) { shake = Math.max(shake, Math.min(1, e.force / 12)); if (!title) input.kick(Math.min(1, .25 + e.force / 11), .5, 170); } }
       if (e.type === 'rock') { props.rock(e.rock); const near = title ? 0 : clamp(1 - dist(e.rock) / 130, 0, 1); if (near > 0) e.phase === 'avviso' ? audio.rumble(near) : e.phase === 'fermo' && audio.rock(near); }
     }
     props.smash(DT, cam.position, (o, r) => { const d = dist(o); if (d < 60) for (let k = 0; k < 6; k++) dust.emit(o.x, o.y + .4, o.z, r.c.vx * .4 + (Math.random() - .5) * 6, 1 + Math.random() * 3, r.c.vz * .4 + (Math.random() - .5) * 6, .3 + Math.random() * .4, .6, o.kind === 'balla' ? 0xd2ab5c : 0xb9a48a, { alpha: .6 }); if (title) return; audio.smash(o.kind, r === me() ? 1 : heard(o), side(o)); if (r === me()) { shake = Math.max(shake, .22); input.kick(.35, .55, 100); } });
     if (!title && state === 'drive') {
-      const r = me(); airT = car.grounded ? 0 : airT + DT; if (airT > .34) comment('air', 30); if (r.pos !== posWas && race.time > 7) { if (r.pos < posWas) comment(r.pos === 1 ? 'lead' : 'pass', 16); else comment('passed', 24); } posWas = r.pos;
-      const n = reader.due(car.q.s, car.speed); if (n && saved.notes === 'voce' && wrong < .3) audio.talk(words(n), 1);
-      if (r.lap > 0) lap.step(car, r.lapT); input.feel(clamp((Math.abs(car.slip) - .16) * .9, 0, .35) + (car.boosting ? .14 : 0), car.grounded ? Math.min(.5, car.speed / 40 * SURFACES[car.surf].rough * 13) + clamp((Math.abs(car.slip) - .12) * .7, 0, .25) : 0);
+      const r = me(); if (r.lap > 0) lap.step(car, r.lapT); input.feel(clamp((Math.abs(car.slip) - .16) * .9, 0, .35) + (car.boosting ? .14 : 0), car.grounded ? Math.min(.5, car.speed / 40 * SURFACES[car.surf].rough * 13) + clamp((Math.abs(car.slip) - .12) * .7, 0, .25) : 0);
     }
-    for (const e of car.events) { if (e.type === 'wall') { shake = Math.min(1, e.force / 14); if (!title) { input.kick(Math.min(1, .2 + e.force / 12), .5, 150); if (e.force > 10) comment(Math.random() < .5 ? 'hit1' : 'hit2', 40); } if (!title) audio.wall(e.force, 1, side({ x: car.x - car.q.tz * Math.sign(car.lat) * 2, z: car.z + car.q.tx * Math.sign(car.lat) * 2 })); } if (title) continue; if (e.type === 'land' && e.air > .12) { audio.land(e.force); input.kick(clamp(e.force / 11, .1, .9), .4, 130); } if (e.type === 'bank' && state === 'drive') { audio.bank(); if (e.amount > .12 && msgT <= 0) say(e.amount > .3 ? 'Che traverso!' : 'Bel traverso', .8); if (e.amount > .3) comment('drift', 26); } }
+    for (const e of car.events) { if (e.type === 'wall') { shake = Math.min(1, e.force / 14); if (!title) { input.kick(Math.min(1, .2 + e.force / 12), .5, 150); } if (!title) audio.wall(e.force, 1, side({ x: car.x - car.q.tz * Math.sign(car.lat) * 2, z: car.z + car.q.tx * Math.sign(car.lat) * 2 })); } if (title) continue; if (e.type === 'land' && e.air > .12) { audio.land(e.force); input.kick(clamp(e.force / 11, .1, .9), .4, 130); } if (e.type === 'bank' && state === 'drive') { audio.bank(); if (e.amount > .12 && msgT <= 0) say(e.amount > .3 ? 'Che traverso!' : 'Bel traverso', .8); } }
     if (state === 'finish') { endT += DT; if (endT > 2.4 && (endT % .5 < DT || $('results').hidden)) { showResults(); if ($('results').hidden) { show('results', true); audio.mood('menu'); show('replay1', rec.ready); show('touch', false); show('pauseBtn', false); show('tuneBtn', false); show('tune', false); $('again').focus(); } } }
-    wrong = state === 'drive' && car.speed > 6 && car.vx * car.q.tx + car.vz * car.q.tz < -4 ? wrong + DT : 0; if (wrong > .8) { say('Contromano', .3); comment('wrong', 7, 2); }
+    wrong = state === 'drive' && car.speed > 6 && car.vx * car.q.tx + car.vz * car.q.tz < -4 ? wrong + DT : 0; if (wrong > .8) say('Contromano', .3);
   }
 
   const seatM = new THREE.Matrix4(), seatE = new THREE.Euler(0, 0, 0, 'YXZ');

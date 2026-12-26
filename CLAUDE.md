@@ -10,10 +10,10 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 - `js/stages.js`: i circuiti (tracciato, oggetti, gallerie, tempi delle medaglie) e la loro luce (`look`). Per aggiungerne uno basta una voce qui: poi `node tools/piste.mjs` controlla che sia percorribile.
 - `js/physics.js`: fisica a due assi, passo fisso di 1/60 s. `js/track.js`: circuito.
 - `js/race.js`: regole di gara, potenziamenti, massi. `js/bot.js`: guida degli avversari.
-- `js/notes.js`: note del navigatore ricavate dal tracciato. `js/ghost.js`: giro record, auto fantasma e distacco.
+- `js/notes.js`: note delle curve sullo schermo, ricavate dal tracciato (solo scritte: niente voce, stonerebbe in un arcade). `js/ghost.js`: giro record, auto fantasma e distacco.
 - `js/main.js`: avvio, cambio circuito (`setStage`), ciclo di gioco, telecamere, menu, campionato. `js/hud.js`, `js/input.js`, `js/touch.js`: schermo e comandi.
 - `js/scene.js`, `props.js`, `plants.js`, `textures.js`, `car-model.js`, `car-view.js`, `gfx.js`: grafica, generata dal codice. Fanno eccezione le foglie in `img/` (foto CC0 lavorate con `tools/rami.py`): se mancano, si dipingono.
-- `js/synth.js` (suoni), `js/music.js` (musica), `js/audio.js` (mix): audio, generato dal codice. Fa eccezione la voce del navigatore in `voce/` (montata con `tools/voce.mjs`): se manca, restano le note scritte.
+- `js/synth.js` (suoni), `js/music.js` (musica), `js/audio.js` (mix): audio, generato dal codice.
 - `js/replay.js`, `tv.js`, `tv-ui.js`: replay.
 - `js/lobby.js` (stanza), `js/net.js` (collegamento e orologio comune), `js/sync.js` (stato delle auto in rete), `server/` (server Node): gare con gli amici.
 
