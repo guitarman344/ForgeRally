@@ -6,7 +6,7 @@ const norm = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Mat
 // Velocità massima adesso per riuscire a fare le curve in arrivo. La usa anche l'aiuto in frenata del telefono.
 export function cornerLimit(c, track, tune, pace, K = track.lineK) {
   let limit = 99; for (let d = 0; d < 85; d += 4) {
-    const i = (c.idx + Math.round(d / track.step)) % track.N, g = gripOf(track.samples[i].surf, tune, c.spec), corner = Math.sqrt(g * .95 / Math.max(Math.abs(K[i]) - g * .95 * PRESS, .002)) * pace;
+    const i = (c.idx + Math.round(d / track.step)) % track.N, g = gripOf(track.samples[i].surf, tune, c.spec, track.def.wet), corner = Math.sqrt(g * .95 / Math.max(Math.abs(K[i]) - g * .95 * PRESS, .002)) * pace;
     limit = Math.min(limit, Math.sqrt(corner * corner + 2 * g * .6 * d));
   } return limit;
 }

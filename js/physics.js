@@ -2,7 +2,7 @@
 // L'auto ha due assi. Ogni asse scivola per conto suo: la forza laterale cresce con l'angolo di deriva
 // fino a un massimo, poi cala. Se cede il davanti l'auto allarga, se cede il dietro parte la derapata.
 // Il peso si sposta in frenata e in accelerazione, e gas e freno consumano parte dell'aderenza dell'asse.
-import { SURFACES, GEARS, LAYOUT } from './data.js';
+import { SURFACES, GEARS, LAYOUT, RACE } from './data.js';
 
 export const DT = 1 / 60;
 const G = 22; // gravità arcade
@@ -14,10 +14,10 @@ const tyre = (x, fall) => { const m = Math.abs(x); return Math.sign(x) * (m < 1 
 
 // Più si va forte, più l'auto è schiacciata a terra: così gira anche ad alta velocità. PRESS è per (m/s)².
 export const PRESS = .0002;
-export const gripOf = (surf, tune, spec) => (28.5 + (SURFACES[surf].grip - 28.5) * tune.mix) * tune.grip * spec.grip;
+export const gripOf = (surf, tune, spec, wet = 0) => (28.5 + (SURFACES[surf].grip - 28.5) * tune.mix) * tune.grip * spec.grip * (1 - wet * (1 - SURFACES[surf].wet));
 
 export function createCar(spec, track, at = 0) {
-  const c = { spec, boost: 0.35, idx: -1, turboT: 0, slowT: 0, shieldT: 0, item: null, band: 1 };
+  const c = { spec, boost: 0.35, idx: -1, turboT: 0, slowT: 0, shieldT: 0, item: null, band: 1, draft: 0 }; // draft: quanto è in scia, 0-1
   placeOnTrack(c, track, at);
   return c;
 }
@@ -38,11 +38,11 @@ export function stepCar(c, input, track, tune, dt = DT) {
   const S = c.spec, q0 = track.query(c.x, c.z, c.idx), sf = SURFACES[q0.surf], lay = LAYOUT[S.layout];
   c.idx = q0.i; c.surf = q0.surf;
   for (const k of ['turboT', 'slowT', 'shieldT']) c[k] = Math.max(0, c[k] - dt);
-  const top = S.top * tune.speed * sf.speed * c.band * (c.slowT > 0 ? 0.72 : 1), assist = tune.assist * S.help;
+  const top = S.top * tune.speed * sf.speed * c.band * (1 + RACE.draft * c.draft) * (c.slowT > 0 ? 0.72 : 1), assist = tune.assist * S.help;
   let hitX = 0;
 
   if (c.grounded) {
-    const v0 = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), mu = gripOf(q0.surf, tune, S) * (1 + PRESS * Math.min(v0 * v0, 3000)) * c.load;
+    const v0 = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), mu = gripOf(q0.surf, tune, S, track.def.wet) * (1 + PRESS * Math.min(v0 * v0, 3000)) * c.load;
     // --- motore, cambio, freni, boost
     c.throttle = input.gas;
     c.boosting = (c.turboT > 0 || (input.boost && c.boost > 0)) && v0 > 3;

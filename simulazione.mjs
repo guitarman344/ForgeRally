@@ -1,7 +1,7 @@
-import {buildTrack} from './js/track.js';import {TRACK,CARS,TUNINGS,DIFFICULTY} from './js/data.js';
+import {buildTrack} from './js/track.js';import {CARS,TUNINGS,DIFFICULTY} from './js/data.js';import {STAGES} from './js/stages.js';
 import {createCar,stepCar,smoothSteer} from './js/physics.js';import {botInput} from './js/bot.js';import {createRace} from './js/race.js';
 let sd=5;const rand=()=>(sd=sd*16807%2147483647)/2147483647;
-const T=buildTrack(TRACK);console.log('raggio min traiettoria',(1/Math.max(...T.lineK.map(Math.abs))).toFixed(1));
+const T=buildTrack(STAGES[process.argv[4]||'stagioni']);console.log('raggio min traiettoria',(1/Math.max(...T.lineK.map(Math.abs))).toFixed(1));
 if(!process.argv[3])for(const tn in TUNINGS)for(const [n,s] of Object.entries(CARS)){const out=[];for(const pace of [.85,.95,1.05]){const c=createCar(s,T,0);let prev=0,t0=0,walls=0;const laps=[];for(let k=0;k<60*190;k++){const i=botInput(c,T,TUNINGS[tn],{pace});smoothSteer(c,i.steer,true);stepCar(c,i,T,TUNINGS[tn]);walls+=c.events.filter(e=>e.type==='wall').length;const u=c.q.s/T.length;if(prev>.9&&u<.1){laps.push((k-t0)/60);t0=k}prev=u}out.push(laps.at(-1).toFixed(1)+' ('+walls+')')}console.log(tn,n,out.join('  '))}
 const races=+process.argv[2]||4;
 for(const d in DIFFICULTY)for(const pp of [.68,.8,.95]){const pos=[];let t=0,ai=0,bumps=0,rockMe=0,rockAi=0,wallAi=0,spread=0,best=0;for(let g=0;g<races;g++){const R=createRace(T,{difficulty:d,car:['grillo','mulo','vespro'][g%3],rand});R.started=true;const m={lane:0,off:0,err:0,next:9,wob:0,stuck:0,rand};

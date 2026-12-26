@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Forge Rally</title>
-<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: tre giri contro cinque avversari tra canyon, bosco, neve e campagna. Si sceglie fra tre auto e tre difficoltà, si derapa per caricare il boost e si usano potenziamenti. Tastiera, gamepad o touch su telefono, regolazioni della guida, replay con riprese da TV, grafica 3D moderna con riflessi e pozzanghere.">
+<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: cinque circuiti tra scogliere, canyon, bosco sotto il temporale e neve di notte, tre giri contro cinque avversari, campionato e prove a tempo con auto fantasma e medaglie. Un navigatore legge le curve a voce. Si sceglie fra tre auto e tre difficoltà, si derapa per caricare il boost e si usano potenziamenti. Tastiera, gamepad o touch su telefono, regolazioni della guida, replay con riprese da TV, grafica 3D moderna con riflessi e pozzanghere.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
@@ -18,17 +18,20 @@
   <div id="pedals"><div data-k="item" class="empty"><canvas width="96" height="96"></canvas></div><div data-k="boost">Boost</div><div data-k="hand">Derapa</div><div data-k="brake">Freno</div><div data-k="gas">Gas</div></div>
 </div>
 <button id="pauseBtn" aria-label="Pausa" hidden><i></i><i></i></button>
+<button id="viewBtn" class="tc" aria-label="Cambia vista"></button>
+<div id="loading" role="status"><b id="loadName">Forge Rally</b><span id="loadPlace">Si prepara la pista</span><i></i></div>
 
 <main id="title">
   <h1><span>Forge</span> <span>Rally</span></h1>
   <button id="music1">Musica: sì</button>
   <div id="menu">
-    <div id="cars" role="group" aria-label="Scegli l'auto"></div>
+    <div id="pick"><div id="stages" role="group" aria-label="Scegli il circuito"></div><div id="cars" role="group" aria-label="Scegli l'auto"></div></div>
     <div id="opts">
       <div id="levels" role="group" aria-label="Difficoltà"></div>
       <button id="go" disabled>Caricamento…</button>
-      <button id="multi" class="alt" disabled>Con gli amici</button>
-      <div class="row"><button id="free" class="alt" disabled>Giro libero</button><button id="helpBtn" class="alt">Come si gioca</button></div>
+      <button id="cup" disabled>Campionato</button>
+      <div class="row"><button id="free" class="alt" disabled>A tempo</button><button id="multi" class="alt" disabled>Con gli amici</button></div>
+      <button id="helpBtn" class="alt">Come si gioca</button>
       <p id="fail" role="alert"></p>
     </div>
   </div>
@@ -36,13 +39,13 @@
 
 <section id="help" class="panel" hidden aria-label="Come si gioca">
   <h2>Come si gioca</h2>
-  <p>Tre giri contro cinque avversari. Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica.</p>
+  <p>Tre giri contro cinque avversari. Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica. Chi dà gas appena prima del via parte a razzo; chi resta in coda a un'altra auto prende la scia.</p>
   <div class="cols">
     <dl class="tc"><div><dt>Pollice sinistro</dt><dd>sterzo, scorrendo ai lati</dd></div><div><dt>Gas</dt><dd>accelera</dd></div><div><dt>Freno</dt><dd>frena e va indietro</dd></div><div><dt>Derapa</dt><dd>gas e freno a mano insieme</dd></div><div><dt>Boost</dt><dd>gas e boost insieme</dd></div><div><dt>Riquadro in alto</dt><dd>usa il potenziamento</dd></div></dl>
-    <dl class="kb"><div><dt>WASD o frecce</dt><dd>guida</dd></div><div><dt>Spazio</dt><dd>freno a mano</dd></div><div><dt>Maiuscolo</dt><dd>boost</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>Esc</dt><dd>pausa</dd></div><div><dt>T</dt><dd>regolazioni</dd></div><div><dt>M</dt><dd>audio</dd></div></dl>
+    <dl class="kb"><div><dt>WASD o frecce</dt><dd>guida</dd></div><div><dt>Spazio</dt><dd>freno a mano</dd></div><div><dt>Maiuscolo</dt><dd>boost</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>C</dt><dd>cambia vista</dd></div><div><dt>B</dt><dd>guarda indietro</dd></div><div><dt>N</dt><dd>navigatore</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>Esc</dt><dd>pausa</dd></div><div><dt>T</dt><dd>regolazioni</dd></div><div><dt>M</dt><dd>audio</dd></div></dl>
     <ul id="items"></ul>
   </div>
-  <p><span class="kb">Gamepad: grilletti per gas e freno, A freno a mano, B boost, X potenziamento, Y torna in pista. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso.</p>
+  <p><span class="kb">Gamepad: grilletti per gas e freno, A freno a mano, B boost, X potenziamento, Y torna in pista, RB cambia vista, LB guarda indietro. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso. Le frecce in alto sono le note: il numero va da 1, curva stretta, a 6, da fare in pieno.</p>
   <button id="helpClose">Chiudi</button>
 </section>
 
@@ -56,6 +59,7 @@
   <div id="room" hidden>
     <p id="invite">Stanza <b id="roomCode"></b><button id="share" class="alt">Invita</button></p>
     <ul id="drivers" aria-label="Piloti"></ul>
+    <div id="roomStages" class="pick" role="group" aria-label="Circuito"></div>
     <div id="roomCars" class="pick" role="group" aria-label="La tua auto"></div>
     <div id="roomLevels" class="pick" role="group" aria-label="Difficoltà degli avversari CPU"></div>
     <button id="roomGo">Via!</button>
@@ -66,12 +70,12 @@
 
 <section id="results" class="panel" hidden aria-label="Risultati">
   <h2 id="place"></h2>
-  <table><thead><tr><th>Pos.</th><th>Pilota</th><th>Auto</th><th>Tempo</th><th>Giro migliore</th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr><th>Pos.</th><th>Pilota</th><th id="colCar">Auto</th><th>Tempo</th><th>Giro migliore</th></tr></thead><tbody id="rows"></tbody></table>
   <p id="recap"></p>
   <div class="row"><button id="again">Ancora</button><button id="replay1" class="alt">Replay</button><button id="menuBtn2" class="alt">Menu</button></div>
 </section>
 
-<div id="pause" hidden><h2>Pausa</h2><button id="resume">Riprendi</button><button id="back" class="alt">Torna in pista</button><button id="replay2" class="alt">Replay</button><button id="restart" class="alt">Ricomincia</button><button id="menuBtn" class="alt">Menu</button><button id="sound" class="alt">Audio: sì</button><button id="music2" class="alt">Musica: sì</button><button id="mute" class="alt tc">Non senti nulla?</button></div>
+<div id="pause" hidden><h2>Pausa</h2><button id="resume">Riprendi</button><button id="back" class="alt">Torna in pista</button><button id="replay2" class="alt">Replay</button><button id="restart" class="alt">Ricomincia</button><button id="camOpt" class="alt"></button><button id="notesOpt" class="alt"></button><button id="menuBtn" class="alt">Menu</button><button id="sound" class="alt">Audio: sì</button><button id="music2" class="alt">Musica: sì</button><button id="mute" class="alt tc">Non senti nulla?</button></div>
 
 <section id="ears" class="panel" hidden aria-label="Prova dei suoni">
   <h2>Prova suoni</h2>

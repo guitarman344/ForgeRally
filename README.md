@@ -1,6 +1,12 @@
 # Forge Rally
 
-Gioco di rally arcade per browser, da computer e da telefono: 3 giri contro 5 avversari, 3 auto, potenziamenti e replay con riprese da TV. Si corre anche con gli amici, fino a 6: uno crea la stanza e manda il link agli altri.
+Gioco di rally arcade per browser, da computer e da telefono: 5 circuiti, 3 auto, 3 giri contro 5 avversari, potenziamenti e replay con riprese da TV.
+
+- **Circuiti**: Quattro Stagioni, Capo Faro (scogliera e galleria), Bosco Tuono (temporale), Passo dell'Orso (neve, di notte), Mesa Rossa (canyon al tramonto).
+- **Gara, campionato, a tempo**: il campionato è di cinque gare a punti e si può riprendere più tardi. A tempo si corre contro il fantasma del proprio giro record, con medaglie d'oro, d'argento e di bronzo.
+- **Navigatore**: legge le curve a voce e le mostra in alto. Il numero va da 1 (stretta) a 6 (in pieno).
+- **Trucchi**: chi dà gas appena prima del via parte a razzo; in coda a un'altra auto si prende la scia.
+- **Con gli amici**: fino a 6, uno crea la stanza, sceglie il circuito e manda il link agli altri.
 
 Si gioca su https://www.aessedigitalstudio.it/servizi/giochi/forge-rally/ (e su https://forge-rally.netlify.app)
 
@@ -31,3 +37,7 @@ Il sito usa invece il server in `js/net.js`. Dopo una modifica a fisica, pista o
 3. Dopo l'unione in `main`, i siti vanno aggiornati a parte: non cambiano da soli. Quello su aessedigitalstudio.it, insieme al server delle gare, si aggiorna con `tools/deploy.sh` (`-n` per provare senza caricare).
 
 Le istruzioni per Claude sono in `CLAUDE.md`.
+
+## Crediti
+
+Foglie e rami in `img/` sono ricavati da foto di [Poly Haven](https://polyhaven.com) (licenza CC0). La voce del navigatore è sintetica. Piste, auto, texture, suoni e musica sono generati dal codice del gioco.
