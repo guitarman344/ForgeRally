@@ -16,7 +16,7 @@ Gioco di rally arcade per browser, da computer e da telefono: 5 circuiti, 5 auto
 - **Trucchi**: chi dà gas appena prima del via parte a razzo; in coda a un'altra auto si prende la scia.
 - **Con gli amici**: fino a 6, uno crea la stanza, sceglie il circuito e manda il link agli altri.
 
-Si gioca su https://www.aessedigitalstudio.it/servizi/giochi/forge-rally/ (e su https://forge-rally.netlify.app)
+Si gioca su https://forge-rally.netlify.app
 
 ## Provarlo sul proprio computer
 
