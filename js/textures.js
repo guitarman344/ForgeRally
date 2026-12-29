@@ -34,11 +34,12 @@ float H(vec2 u){float r=ruts(u);vec2 p=cell(u,vec2(150.)),q=cell(u+.3,vec2(60.))
 vec4 A(vec2 u,float k){float b=fbm(u+.4,vec2(4.)),r=ruts(u),f=ns(u,vec2(330.));vec3 c=mix(${v3(dark)},${v3(light)},ss(.25,.72,b));c=mix(c,${v3(base)},.45);c=mix(c,${v3(light)},ss(.55,.95,ns(u,vec2(120.,6.)))*.35);c=mix(c,${v3(dark)}*.8,min(r,1.)*.42);
  vec2 p=cell(u,vec2(150.)),q=cell(u+.3,vec2(60.));float sp=ss(.40,.2,p.x)*step(.72,p.y),sq=ss(.34,.14,q.x)*step(${(1 - stones * .28).toFixed(3)},q.y);c=mix(c,mix(${v3(dark)}*.7,${v3(light)}*1.1,fract(p.y*17.)),sp*.6);c=mix(c,mix(${v3(dark)}*.85,${v3(light)}*1.15,fract(q.y*31.)),sq*.85);
  float d=min(u.x,1.-u.x)+(fbm(u,vec2(6.,12.))-.5)*.16;c=mix(c,${v3(edge)}*(.6+f*.7),ss(.17,.07,d));c*=.80+.4*f;c*=.72+.56*ss(.35,.95,k);float w=${wet.toFixed(2)}*ss(.50,.40,k-.12*b);c=mix(c,c*vec3(.42,.40,.40),w);return vec4(c,mix(${dry.toFixed(2)},.10,w));}`;
-const asphalt = (g1 = [84, 92, 44], g2 = [158, 146, 88]) => `
+// old: stradina di campagna, senza righe, schiarita dal passaggio e con la terra rossa ai bordi
+const asphalt = (g1 = [84, 92, 44], g2 = [158, 146, 88], old = false) => `
 float ck(vec2 u){return abs(fbm(u,vec2(5.))-.485);}
 float H(vec2 u){vec2 p=cell(u,vec2(230.));float d=min(u.x,1.-u.x);float g=ss(.155,.135,d+(fbm(u,vec2(5.,16.))-.5)*.05);return .5+ss(.5,.0,p.x)*.010*(1.-g)+fbm(u,vec2(6.))*.08-ss(.0025,.0,ck(u))*ss(.45,.6,fbm(u,vec2(3.,4.)))*.05+g*(.05+fbm(u,vec2(60.))*.4);}
 vec4 A(vec2 u,float k){vec2 p=cell(u,vec2(230.));float b=fbm(u,vec2(3.,4.)),d=min(u.x,1.-u.x),f=ns(u,vec2(400.));float l=.105+(b-.5)*.08+(p.y-.5)*.045*ss(.5,.1,p.x)+(f-.5)*.035;l-=.028*(exp(-pow((u.x-.36)/.045,2.))+exp(-pow((u.x-.64)/.045,2.)));l*=1.-.4*ss(.0035,.0,ck(u))*ss(.45,.6,b);vec3 c=vec3(l)*vec3(1.,.985,.97);float ro=.72+(b-.5)*.2;
- float ln=step(.176,d)*step(d,.187)+step(abs(u.x-.5),.0055)*step(fract(u.y*2.),.5);c=mix(c,vec3(.62,.60,.54),ln*ss(.30,.52,fbm(u,vec2(30.)))*.85);float g=ss(.155,.135,d+(fbm(u,vec2(5.,16.))-.5)*.05);vec3 gr=mix(${v3(g1)},${v3(g2)},fbm(u,vec2(20.)))*(.6+f*.7);c=mix(c,gr,g);return vec4(c,mix(ro,.95,g));}`;
+ float ln=step(.176,d)*step(d,.187)+step(abs(u.x-.5),.0055)*step(fract(u.y*2.),.5);${old ? 'c*=.92+.95*ss(.42,.78,ns(u,vec2(13.,2.))*.6+fbm(u+.3,vec2(26.,2.))*.4)*ss(.13,.24,d);c*=vec3(.93,.99,1.07);' : 'c=mix(c,vec3(.62,.60,.54),ln*ss(.30,.52,fbm(u,vec2(30.)))*.85);'}float g=ss(.155,.135,d+(fbm(u,vec2(5.,16.))-.5)*.05);vec3 gr=mix(${v3(g1)},${v3(g2)},fbm(u,vec2(20.)))*(.6+f*.7);${old ? 'gr=mix(gr,C(142.,92.,62.)*(.55+f*.8),ss(.085,.115,d+(fbm(u+.6,vec2(7.,22.))-.5)*.07));' : ''}c=mix(c,gr,g);return vec4(c,mix(ro,.95,g));}`;
 // roccia: strati orizzontali piegati, crepe verticali, colature scure
 const cliff = ({ hi, mid, lo, crack, strata = 1, vert = 1 }) => `
 float W(vec2 u){return (fbm(u,vec2(3.,2.))-.5);}
@@ -48,6 +49,18 @@ vec4 A(vec2 u,float k){float w=W(u),s=ns(vec2(u.x,u.y+w*.12),vec2(2.,17.)),s3=ns
 const ground = (a, b, c, { grain = 1, tuft = .5 } = {}) => `
 float H(vec2 u){vec2 p=cell(u,vec2(38.));return .5+fbm(u,vec2(7.))*.5+rdg(u,vec2(24.))*.18*${grain.toFixed(2)}+ss(.35,.05,p.x)*step(.8,p.y)*.18;}
 vec4 A(vec2 u,float k){float n=ss(.28,.70,fbm(u,vec2(4.))),m=ss(.35,.68,fbm(u+.5,vec2(11.))),f=ns(u,vec2(260.));vec3 c=mix(${v3(a)},${v3(b)},n);c=mix(c,${v3(c)},m*${tuft.toFixed(2)});c*=.70+.6*f;c*=.62+.5*ss(.4,1.1,k);return vec4(c,.95);}`;
+// muro a secco: corsi irregolari di pietre squadrate a mano. La tessera copre 4 x 2 metri
+const drywall = `
+vec4 st(vec2 u){u+=(vec2(ns(u,vec2(12.,8.)),ns(u+.4,vec2(12.,8.)))-.5)*vec2(.012,.022);float R=7.,n=8.,y=u.y*R,r=floor(y),x=u.x*n+h(vec2(r,3.),vec2(R,99.)),i=floor(x);
+ #define ED(k) ((k)+.62*(h(vec2(k,r+20.),vec2(n,R))-.5))
+ if(x<ED(i))i-=1.;else if(x>=ED(i+1.))i+=1.;float a=ED(i),b=ED(i+1.),dx=min(x-a,b-x)*4./n,dy=min(fract(y),1.-fract(y))*2./R;float k=.05,d=dx<k&&dy<k?k-length(vec2(k-dx,k-dy)):min(dx,dy);return vec4(d,h(vec2(i,r+5.),vec2(n,R)),h(vec2(i+3.,r+9.),vec2(n,R)),0.);}
+float H(vec2 u){vec4 s=st(u);return .2+ss(0.,.045,s.x)*(.45+.25*s.y)+fbm(u,vec2(24.,12.))*.30*ss(0.,.03,s.x);}
+vec4 A(vec2 u,float k){vec4 s=st(u);float f=ns(u,vec2(300.,150.)),b=fbm(u+.3,vec2(20.,10.));vec3 c=mix(C(196.,168.,118.),C(240.,222.,176.),s.y);c=mix(c,C(150.,138.,118.),step(.72,s.z)*.8);c=mix(c,C(146.,96.,62.),step(s.z,.12)*.7);c*=.68+.64*b;c*=.8+.4*f;c=mix(c,C(98.,104.,52.),ss(.58,.74,fbm(u+.7,vec2(5.,3.)))*.45);c=mix(C(48.,38.,26.),c,ss(.004,.026,s.x));return vec4(c,.93);}`;
+// coppi: file di tegole curve. La tessera copre 3 x 3 metri
+const tiles = `
+vec3 tl(vec2 u){float n=14.,m=9.,c=floor(u.x*n),y=u.y*m+.25*h(vec2(c,1.),vec2(n,9.)),r=floor(y);return vec3(sin(fract(u.x*n)*3.1416),fract(y),h(vec2(c,r),vec2(n,m)));}
+float H(vec2 u){vec3 t=tl(u);return .1+t.x*.6+(1.-t.y)*.25+fbm(u,vec2(30.))*.08;}
+vec4 A(vec2 u,float k){vec3 t=tl(u);vec3 c=mix(C(128.,62.,40.),C(196.,116.,78.),t.z);c=mix(c,C(120.,112.,84.),ss(.52,.7,fbm(u,vec2(6.)))*.6);c*=(.35+.75*t.x)*(.65+.35*ss(0.,.18,t.y))*(.8+.4*ns(u,vec2(200.)));return vec4(c,.9);}`;
 const snow = `float H(vec2 u){return .5+fbm(u,vec2(4.))*.7+ns(u,vec2(90.))*.03;}vec4 A(vec2 u,float k){float f=ns(u,vec2(300.));vec3 c=mix(C(196.,212.,236.),C(246.,249.,255.),ss(.55,1.05,k));return vec4(c*(.93+.1*f),.58+.2*f);}`;
 const bark = `float H(vec2 u){vec2 q=u+vec2((fbm(u,vec2(4.,3.))-.5)*.10,0.);return .4+rdg(q,vec2(13.,2.))*.7+fbm(u,vec2(12.,6.))*.2;}vec4 A(vec2 u,float k){float f=ns(u,vec2(200.,120.));vec3 c=mix(C(52.,32.,24.),C(158.,104.,72.),ss(.55,1.02,k));c=mix(c,C(86.,92.,50.),ss(.55,.75,fbm(u+.3,vec2(4.)))*.35);return vec4(c*(.8+.4*f),.95);}`;
 
@@ -80,13 +93,13 @@ const puff = () => brush(128, 128, g => { for (let k = 0; k < 60; k++) { const a
 
 // Le texture dei fondi si calcolano la prima volta che un circuito le chiede: tutte insieme peserebbero troppo sul telefono.
 export async function makeTextures(renderer, small = false) {
-  const { run, surface } = baker(renderer), S = small ? 512 : 1024, r = o => () => surface(road(o), o.bump || .75, 1024), tar = (a, b) => () => surface(asphalt(a, b), .7, 1024);
+  const { run, surface } = baker(renderer), S = small ? 512 : 1024, r = o => () => surface(road(o), o.bump || .75, 1024), tar = (a, b, old) => () => surface(asphalt(a, b, old), .7, 1024);
   const lazy = def => { const o = {}, made = {}; for (const k in def) Object.defineProperty(o, k, { enumerable: true, get: () => made[k] ||= def[k]() }); o.free = keep => { for (const k in made) if (!keep.includes(k)) { made[k].map.free(); made[k].normalMap.free(); delete made[k]; } }; return o; };
   const roads = lazy({
     'canyon/sterrato': r({ base: [190, 128, 80], light: [224, 172, 120], dark: [140, 86, 52], edge: [186, 116, 70] }), 'canyon/asfalto': tar([150, 92, 56], [206, 146, 96]),
     'bosco/sterrato': r({ base: [124, 90, 62], light: [158, 122, 88], dark: [78, 54, 38], edge: [84, 84, 44], stones: .7 }), 'bosco/fango': r({ base: [92, 66, 47], light: [124, 94, 68], dark: [52, 36, 27], edge: [74, 74, 40], rut: 1.5, wet: 1, stones: .4 }), 'bosco/asfalto': tar([62, 64, 32], [112, 100, 58]),
     'neve/neve': r({ base: [214, 224, 238], light: [240, 245, 253], dark: [158, 176, 202], edge: [236, 242, 250], rut: 1.1, stones: .05, dry: .62 }), 'neve/asfalto': tar([206, 216, 230], [244, 248, 254]),
-    'campagna/asfalto': tar(), 'campagna/sterrato': r({ base: [150, 122, 88], light: [188, 162, 124], dark: [104, 82, 58], edge: [112, 114, 56] }),
+    'campagna/asfalto': tar([52, 84, 26], [104, 132, 48], true), 'campagna/sterrato': r({ base: [150, 122, 88], light: [188, 162, 124], dark: [104, 82, 58], edge: [112, 114, 56] }),
     'macchia/sterrato': r({ base: [196, 172, 132], light: [226, 206, 168], dark: [150, 124, 88], edge: [160, 142, 88], stones: .8 }), 'macchia/asfalto': tar([128, 118, 66], [196, 176, 122]), 'mare/asfalto': tar([170, 154, 112], [214, 198, 156]),
   });
   const cliffs = lazy({
@@ -94,10 +107,11 @@ export async function makeTextures(renderer, small = false) {
     neve: () => surface(cliff({ hi: [158, 154, 154], mid: [112, 108, 110], lo: [66, 64, 70], crack: [32, 32, 38], strata: .5, vert: 1.3 }), 2.8, S), campagna: () => surface(ground([92, 98, 44], [140, 132, 70], [104, 116, 50]), 1.4, S),
     macchia: () => surface(ground([150, 128, 82], [192, 168, 114], [112, 116, 58], { tuft: .75 }), 1.6, S), mare: () => surface(cliff({ hi: [244, 230, 204], mid: [214, 194, 160], lo: [150, 130, 102], crack: [92, 78, 60], strata: .7, vert: .9 }), 2.6, S),
   });
+  const country = lazy({ wall: () => surface(drywall, 1.5, S), roof: () => surface(tiles, 1.6, S) }); // solo per la campagna
   const tuftOf = (a, b) => () => leaves(a, b, 900, 9), green = tuftOf([26, 40, 14], [142, 160, 62]), [fir, snowFir, oak, autumn, olive, pine, grass, straw] = await Promise.all([['abete', green], ['abete-neve', green], ['quercia', green], ['autunno', tuftOf([82, 40, 12], [226, 150, 54])], ['olivo', green], ['pino', green], ['erba', green], ['paglia', green]].map(a => photo(...a)));
   return {
-    road: (zone, surf) => roads[zone + '/' + surf], cliff: zone => cliffs[zone], free(zones) { roads.free(zones.flatMap(z => ['asfalto', 'sterrato', 'fango', 'neve'].map(f => z + '/' + f))); cliffs.free([...zones, 'canyon', 'neve']); }, // canyon e neve servono anche ai massi
-    snow: surface(snow, 1.1, S), earth: surface(ground([164, 100, 58], [206, 142, 88], [180, 118, 70]), 1.5, S), land: surface(ground([170, 170, 170], [236, 236, 236], [205, 205, 205], { tuft: .6 }), 1.3, S), bark: surface(bark, 2.4, S), stone: surface(cliff({ hi: [190, 182, 166], mid: [150, 142, 128], lo: [98, 92, 84], crack: [46, 42, 38], strata: 1.2, vert: .4 }), 2.2, S),
+    road: (zone, surf) => roads[zone + '/' + surf], cliff: zone => cliffs[zone], free(zones) { roads.free(zones.flatMap(z => ['asfalto', 'sterrato', 'fango', 'neve'].map(f => z + '/' + f))); cliffs.free([...zones, 'canyon', 'neve']); country.free(zones.includes('campagna') ? ['wall', 'roof'] : []); }, // canyon e neve servono anche ai massi
+    country, snow: surface(snow, 1.1, S), earth: surface(ground([164, 100, 58], [206, 142, 88], [180, 118, 70]), 1.5, S), land: surface(ground([170, 170, 170], [236, 236, 236], [205, 205, 205], { tuft: .6 }), 1.3, S), bark: surface(bark, 2.4, S), stone: surface(cliff({ hi: [190, 182, 166], mid: [150, 142, 128], lo: [98, 92, 84], crack: [46, 42, 38], strata: 1.2, vert: .4 }), 2.2, S),
     detail: run(512, 512, 'float H(vec2 u){vec2 p=cell(u,vec2(26.));return fbm(u,vec2(14.))*.8+ss(.4,.05,p.x)*step(.6,p.y)*.22;}void main(){float e=1./512.,a=H(v);gl_FragColor=vec4(clamp(vec2(a-H(v+vec2(e,0.)),a-H(v+vec2(0.,e)))*9.+.5,0.,1.),1.,1.);}'),
     sky: (sun, look) => Object.assign(run(small ? 2048 : 4096, small ? 1024 : 2048, sky(sun, look), { half: true, wrap: false, mip: false }), { mapping: THREE.EquirectangularReflectionMapping }),
     fir, snowFir, oak, autumn, olive, pine, grass, straw, bush: leaves([44, 52, 20], [156, 152, 78], 1000, 6, .4), dry: leaves([92, 66, 34], [210, 172, 104], 700, 9, .18), canopy: leaves([16, 30, 14], [96, 126, 54], 1300, 8, .4), puff: puff(),

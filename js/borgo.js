@@ -1,0 +1,32 @@
+// Case, fienili e torre della campagna: scatole e tetti montati a mano, con misure in metri. Il fronte guarda la strada (+z), y = 0 è il ciglio.
+import * as THREE from 'three';
+import { std } from './gfx.js';
+
+const SIZE = { casa: { w: 9, d: 7 }, fienile: { w: 15, d: 7 }, rustico: { w: 7, d: 5 }, torre: { w: 5, d: 5 } };
+export function building(kind, T, n = 0) {
+  const parts = {}, add = (mat, pos, uv) => { const p = parts[mat] ||= { pos: [], uv: [] }; p.pos.push(...pos); p.uv.push(...uv); };
+  const quad = (mat, a, b, c, d, su, sv) => { // a-b in basso, d-c in alto; su, sv: metri per tessera
+    const w = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / su, h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / sv, u = (a[0] + a[2]) * .13; add(mat, [...a, ...b, ...c, ...a, ...c, ...d], [u, 0, u + w, 0, u + w, h, u, 0, u + w, h, u, h]); };
+  const M = { sasso: [4, 2], intonaco: [5, 5], legno: [1.4, 1.4], coppi: [3, 3], lamiera: [2, 6], buio: [1, 1], verde: [1, 1], paglia: [1, 1] };
+  const box = (mat, x0, x1, y0, y1, z0, z1) => { const [u, v] = M[mat]; quad(mat, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], u, v); quad(mat, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], u, v); quad(mat, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], u, v); quad(mat, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], u, v); quad(mat, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], u, v); quad(mat, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], u, v); };
+  const slab = (mat, x0, x1, za, ya, zb, yb, t = .16) => { const [u, v] = M[mat]; quad(mat, [x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], u, v); quad('legno', [x0, ya - t, za], [x1, ya - t, za], [x1, ya, za], [x0, ya, za], 2, 2); quad('legno', [x1, ya - t, za], [x0, ya - t, za], [x0, yb - t, zb], [x1, yb - t, zb], 2, 2); for (const x of [x0, x1]) quad('legno', [x, ya - t, za], [x, yb - t, zb], [x, yb, zb], [x, ya, za], 2, 2); }; // falda con spessore
+  const beam = (x0, y0, x1, y1, z, t = .2) => { const l = Math.hypot(x1 - x0, y1 - y0), a = -(y1 - y0) / l * t / 2, b = (x1 - x0) / l * t / 2; quad('legno', [x0 - a, y0 - b, z], [x1 - a, y1 - b, z], [x1 + a, y1 + b, z], [x0 + a, y0 + b, z], 1.4, 1.4); };
+  const window = (x, y, z, w = .9, h = 1.15) => { box('legno', x - w / 2 - .1, x + w / 2 + .1, y - .1, y + h + .1, z - .05, z + .05); box('buio', x - w / 2, x + w / 2, y, y + h, z, z + .07); box('legno', x - .035, x + .035, y, y + h, z, z + .09); for (const s of [-1, 1]) box('verde', x + s * (w / 2 + .34) - .24, x + s * (w / 2 + .34) + .24, y - .05, y + h + .05, z, z + .08); };
+  const { w, d } = SIZE[kind], X = w / 2, Z = d / 2;
+  if (kind === 'casa') { // piano terra in sasso, piano alto a travi, colmo parallelo o di punta verso la strada
+    const g = 2.7, e = 5.3, top = 7.9; box('sasso', -X, X, -3, g, -Z, Z); box('intonaco', -X - .2, X + .2, g, e, -Z - .2, Z + .2); box('legno', -X - .24, X + .24, g - .12, g + .12, -Z - .24, Z + .24);
+    for (const x of [-X - .2, X + .2]) { add('intonaco', [x, e, -Z - .2, x, e, Z + .2, x, top, 0], [0, 0, 1.5, 0, .7, .5]); for (const z of [-Z, 0, Z]) box('legno', x - .04, x + .04, g, z ? e : top - .2, z - .12, z + .12); box('legno', x - .04, x + .04, e - .12, e + .1, -Z, Z); }
+    const f = Z + .24; for (let k = 0; k <= 5; k++) beam(-X + k * w / 5, g, -X + k * w / 5, e, f); beam(-X, (g + e) / 2, X, (g + e) / 2, f, .14); beam(-X, e - .1, X, e - .1, f); beam(-X, g, -X + w / 5, e, f + .01); beam(X, g, X - w / 5, e, f + .01);
+    for (const x of [-w * .2, w * .2]) window(x, 3.4, f + .02); window(w * .22, .9, Z); window(-w * .32, .9, Z); box('legno', -.75, .55, -.2, 2.15, Z - .05, Z + .08);
+    slab('coppi', -X - .7, X + .7, Z + .9, e - .35, 0, top + .1); slab('coppi', -X - .7, X + .7, -Z - .9, e - .35, 0, top + .1); box('sasso', X * .45, X * .45 + .9, 5, 9, -.9, 0);
+  } else if (kind === 'fienile') { // tettoia aperta sulla strada, con le balle di paglia sotto
+    const front = 3.7, back = 5.9; box('sasso', -X, X, -3, .35, -Z, Z); box('legno', -X, X, .3, back - .5, -Z, -Z + .15); box('legno', -X, -X + .15, .3, front, -Z, 0); for (let k = 0; k <= 4; k++) { const x = -X + .2 + k * (w - .4) / 4; box('legno', x - .15, x + .15, .3, front + .15, Z - .4, Z - .1); beam(x - .15, front - .9, x + .8, front + .1, Z - .08, .13); }
+    box('legno', -X - .3, X + .3, front, front + .25, Z - .42, Z - .08); slab('lamiera', -X - .6, X + .6, Z + .8, front + .05, -Z * .35, back + .5, .1); slab('lamiera', -X - .6, X + .6, -Z - .5, back - .9, -Z * .35, back + .5, .1);
+    for (let k = 0; k < 9; k++) { const x = -X + 1.2 + (k % 5) * 1.5, y = .35 + (k / 5 | 0) * .85; box('paglia', x, x + 1.35, y, y + .8, -Z + .5, -Z + 1.7 + (k * 7 % 3) * .2); }
+  } else if (kind === 'rustico') { const e = 2.6, top = 4.3; box('sasso', -X, X, -3, e, -Z, Z); for (const x of [-X, X]) add('sasso', [x, e, -Z, x, e, Z, x, top, 0], [0, 0, 1.25, 0, .6, .85]); slab('coppi', -X - .45, X + .45, Z + .5, e - .3, 0, top + .1); slab('coppi', -X - .45, X + .45, -Z - .5, e - .3, 0, top + .1); box('legno', -1.1, .9, 0, 2.1, Z - .05, Z + .07); window(2.2, .9, Z, .7, .8); }
+  else { const h = 13, r = X * .8; box('sasso', -r, r, -3, h, -r, r); box('sasso', -r - .2, r + .2, h - 3.2, h - 2.9, -r - .2, r + .2); for (const s of [-1, 1]) { box('buio', -.7, .7, h - 2.4, h - .5, s * r - .04, s * r + .04); box('buio', s * r - .04, s * r + .04, h - 2.4, h - .5, -.7, .7); } const q = r + .5, t = h + 2.6; for (const [a, b] of [[[-q, q], [q, q]], [[q, q], [q, -q]], [[q, -q], [-q, -q]], [[-q, -q], [-q, q]]]) add('coppi', [a[0], h - .1, a[1], b[0], h - .1, b[1], 0, t, 0], [0, 0, 1.6, 0, .8, 1.3]); }
+  const mats = { sasso: { ...T.country.wall }, intonaco: { color: ['#d9cdb2', '#d8b98c', '#c9a27e'][n % 3] }, legno: { ...T.bark, color: '#8d7868' }, coppi: { ...T.country.roof }, lamiera: { color: '#9aa0a2', metalness: .45 }, buio: { color: '#0d1114' }, verde: { color: '#3d5a44' }, paglia: { color: '#c7a04e' } }, rough = { buio: .15, lamiera: .5 }, group = new THREE.Group();
+  for (const k in parts) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(parts[k].pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(parts[k].uv, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(g, std({ side: THREE.DoubleSide, roughness: rough[k] ?? 1, ...mats[k] }, mats[k].map ? { rough: true, macro: .25 } : {})); m.receiveShadow = true; group.add(m); }
+  return group;
+}
+building.size = SIZE;
