@@ -2,6 +2,10 @@
 
 Gioco di rally arcade per browser, da computer e da telefono: 5 circuiti, 5 auto, 3 giri contro 5 avversari, derapate che caricano il turbo, 6 potenziamenti e replay con riprese da TV.
 
+![Gara a Mesa Rossa, nel canyon al tramonto](docs/img/mesa-rossa.jpg)
+
+![Gara al Passo dell'Orso, sulla neve di notte](docs/img/passo-dell-orso.jpg)
+
 - **Circuiti**: Quattro Stagioni, Capo Faro (scogliera e galleria), Bosco Tuono (temporale), Passo dell'Orso (neve, di notte), Mesa Rossa (canyon al tramonto).
 - **Gara, campionato, a tempo**: il campionato è di cinque gare a punti e si può riprendere più tardi. A tempo si corre contro il fantasma del proprio giro record, con medaglie d'oro, d'argento e di bronzo.
 - **Note delle curve** in alto sullo schermo: il numero va da 1 (stretta) a 6 (in pieno).
@@ -12,7 +16,7 @@ Gioco di rally arcade per browser, da computer e da telefono: 5 circuiti, 5 auto
 - **Trucchi**: chi dà gas appena prima del via parte a razzo; in coda a un'altra auto si prende la scia.
 - **Con gli amici**: fino a 6, uno crea la stanza, sceglie il circuito e manda il link agli altri.
 
-Si gioca su https://www.aessedigitalstudio.it/servizi/giochi/forge-rally/ (e su https://forge-rally.netlify.app)
+Si gioca su https://forge-rally.netlify.app
 
 ## Provarlo sul proprio computer
 
