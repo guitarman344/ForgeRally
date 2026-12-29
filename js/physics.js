@@ -7,6 +7,7 @@
 import { SURFACES, GEARS, LAYOUT, RACE, CLASSIC, ARCADE, FLOW } from './data.js';
 
 export const DT = 1 / 60;
+const PULL = .68; // spinta della guida moderna: da 0 a 100 km/h in circa 3,3 s, come un'auto da rally
 const G = 22; // gravità arcade della guida moderna; la classica usa CLASSIC.gravity
 const ARM = 1.3, INERTIA = 1.9, SUB = 4; // distanza degli assi dal baricentro, inerzia di rotazione, sottopassi
 const HALF_L = 1.75, HALF_W = .8; // ingombro usato negli urti con le pareti
@@ -40,7 +41,7 @@ function classic(c, input, tune, wet, q, top, assist, dt) {
   const peak = K.slide, lock = lerp(K.lock[0], K.lock[1], clamp(Math.abs(u), 0, 1) ** .6) * tune.steer * S.turn,
     // togliendo gas le ruote sterzano di più; controsterzando ancora di più, quanto più l'auto è di traverso
     wheel = clamp(c.steer * lock * (1 + K.tuck * (1 - input.gas)) * (c.steer * c.slip > 0 ? 1 + K.counter * Math.abs(Math.sin(c.slip)) : 1), -K.most, K.most), cw = Math.cos(wheel), sw = Math.sin(wheel), keep = 1 - Math.min(.8, K.scrub * Math.min(u * u, 1.2) + K.lift * (1 - input.gas)), d = dt / SUB, bend = (a, p) => tyre(a / p, 0);
-  const into = c.steer * c.slip <= 0 ? Math.abs(c.steer) : 0, back = lerp(K.loose[0], K.loose[1], Math.min(1, into * 1.4)); // sterzando nella curva la coda cede; lasciando lo sterzo riprende presa e l'auto si raddrizza
+  const into = Math.abs(c.steer) * (c.steer * c.slip <= 0 ? 1 : K.free), back = lerp(K.loose[0], K.loose[1], Math.min(1, into * 1.4)); // sterzando nella curva la coda cede; lasciando lo sterzo riprende presa e l'auto si raddrizza
   let r = -c.w, ayS = 0, axS = 0;
   for (let n = 0; n < SUB; n++) {
     const fx = Math.sin(c.h), fz = Math.cos(c.h); let vf = c.vx * fx + c.vz * fz, vl = c.vx * -fz + c.vz * fx;
@@ -152,7 +153,7 @@ export function stepCar(c, input, track, tune, dt = DT) {
     if (c.boosting && c.turboT <= 0) c.boost = Math.max(0, c.boost - dt / 2.6);
     if (c.gear < 5 && v0 > GEARS[c.gear]) { c.gear++; c.shift = .11; } else if (c.gear > 1 && v0 < GEARS[c.gear - 1] - 2.5) c.gear--;
     c.shift = Math.max(0, c.shift - dt);
-    const vmax = c.boosting ? top * 1.24 : top, acc = (c.boosting ? S.accel * 1.75 : S.accel) * (c.shift > 0 && !c.boosting ? .35 : 1.04);
+    const vmax = c.boosting ? top * 1.24 : top, acc = (c.boosting ? S.accel * 1.75 : S.accel) * PULL * (c.shift > 0 && !c.boosting ? .35 : 1.04);
     const drive = input.gas > 0 ? input.gas * acc * clamp(1 - (Math.max(v0, 0) / vmax) ** 2, -0.6, 1) : 0;
     let stop = 0, back = 0;
     if (input.brake > 0) { if (v0 > .5) stop = input.brake * Math.min(S.brake, mu * 1.35); else back = input.brake * 7 * clamp(1 + v0 / 9, 0, 1); }
