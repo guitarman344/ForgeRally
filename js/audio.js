@@ -4,7 +4,7 @@ import { SR, ENGINES, STEPS, LOOPS, SHOTS, engineLoop, echo } from './synth.js';
 import { renderMusic } from './music.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0], IDLE = 1100, RIVAL = 4100;
-const HALL = { canyon: .2, bosco: .06 }, CAVE = .9; // eco rispetto al suono diretto: all'aperto niente, tra le pareti del canyon poca, in galleria tanta
+const CAVE = .9; // eco rispetto al suono diretto: solo dentro una galleria. All'aperto niente, nemmeno nel canyon
 const ROLL = { sterrato: 'ghiaia', bordo: 'ghiaia', neve: 'neve', fango: 'fango', asfalto: 'asfalto' };
 
 export function createAudio() {
@@ -75,7 +75,7 @@ export function createAudio() {
     if (floor) return; floor = {}; for (const k in LOOPS) need(k, d => { const g = gain(0, bus.car), s = loop(k, d, g); s.start(0, Math.random()); floor[k] = { g, s }; });
     const whine = (type, to) => { const o = ctx.createOscillator(), g = gain(0, to); o.type = type; o.connect(g); o.start(); return { o, g }; }; floor.turbo = whine('sine', bus.car); floor.gear = whine('triangle', filter('lowpass', 2600, .7, bus.car));
   }
-  let still = false; const quiet = () => { if (!ctx || !bus || still) return; still = true; slide(bus.car.gain, 0, .06); for (const v of voices) slide(v.g.gain, 0, .06); };
+  let still = false; const quiet = () => { if (!ctx || !bus || still) return; still = true; slide(bus.car.gain, 0, .06); slide(hall.gain, 0, .06); for (const v of voices) slide(v.g.gain, 0, .06); };
 
   // --- colpi singoli: volume, intonazione appena diversa ogni volta, lato da cui arrivano
   function hit(k, vol = 1, { rate = 1, vary = .06, pan = 0, to = 'fx' } = {}) {
@@ -108,7 +108,7 @@ export function createAudio() {
     update(c, o) {
       if (!ctx || !bus || !floor) return; still = false; const dt = clamp(o.dt || 1 / 60, .001, .1), kind = cast[o.self]; if (mine?.kind !== kind) { mine?.stop(); mine = engine(kind); S = null; }
       if (c !== lastC || !S) { lastC = c; S = { rpm: IDLE, load: 0, gear: 1, shift: 0, spool: 0, vent: 0, pop: 0, crackle: 0 }; }
-      const vol = o.vol ?? 1, pitch = o.pitch ?? 1, E = ENGINES[kind], G = gearbox(c), top = E.top, gas = c.throttle || 0; slide(bus.car.gain, vol, .06); slide(hall.gain, o.cave ? CAVE : HALL[o.zone] ?? 0, o.cave ? .12 : .4);
+      const vol = o.vol ?? 1, pitch = o.pitch ?? 1, E = ENGINES[kind], G = gearbox(c), top = E.top, gas = c.throttle || 0; slide(bus.car.gain, vol, .06); slide(bus.tail.gain, .6 * vol, .06); slide(hall.gain, o.cave ? CAVE : 0, .12);
       // giri: il motore ha un suo peso, sale e scende in un attimo ma non di scatto
       const x = o.rev !== undefined ? .14 + o.rev * .62 : G.rpm + (c.spin ? .1 : 0), want = IDLE + (Math.min(x, 1) - .14) / .86 * (top - IDLE); if (G.gear !== S.gear && typeof G.gear === 'number') { if (G.gear > S.gear && o.rev === undefined) { S.shift = .1; hit('cambio', .3 * vol); if (gas > .6 && Math.random() < .5) S.crackle = .12; } S.gear = G.gear; }
       S.shift = Math.max(0, S.shift - dt); S.rpm += (want - S.rpm) * Math.min(1, dt * (o.rev !== undefined ? 6 : want > S.rpm ? 16 : 11)); S.t = (S.t || 0) + dt; const cut = o.rev > .6 && S.rpm > want * .93 && S.t % .13 < .06; if (cut) { S.rpm -= top * 1.1 * dt; if (Math.random() < .12) S.crackle = .05; } /* in griglia a tutto gas il limitatore taglia e riattacca */ const load = S.shift > 0 || cut ? 0 : clamp(gas, 0, 1); const was = S.load; S.load += (load - S.load) * Math.min(1, dt * (load > S.load ? 18 : 12)); const u = (S.rpm - IDLE) / (top - IDLE);
