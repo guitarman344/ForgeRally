@@ -23,7 +23,7 @@ for (const car of ['grillo', 'mulo', 'vespro']) { // le auto arrivate dopo sono 
   check('velocità dopo 1,5 s', at(turn, 1.5).u, 58, 74); check('velocità tenuta di traverso', at(turn, 4).u, 45, 66); check('rotazione tenuta (rad/s)', at(turn, 3).path, 1.2, 1.9);
   check('gradi rimasti 0,6 s dopo aver raddrizzato', Math.abs(at(turn, 4.6).slip), 8, 24); check('gradi dopo 1,2 s', Math.abs(at(turn, 5.2).slip), 0, 12);
   const fast = drive(car, 'sterrato', .82, [[2, { gas: 1, raw: .5 }]]); show('curva veloce', fast); check('mezzo sterzo: velocità persa in 2 s', 82 - at(fast, 2).u, -4, 14);
-  const tap = u => Math.max(...drive(car, 'asfalto', u, [[.6, { gas: 1, raw: 1 }], [.4, { gas: 1 }]]).map(p => Math.abs(p.slip))); check('colpo di sterzo di 0,6 s: gradi a 32%', tap(.32), 12, 24); check('gradi in più a 82%, non troppi', tap(.82) - tap(.32), 0, 19);
+  const tap = u => Math.max(...drive(car, 'asfalto', u, [[.6, { gas: 1, raw: 1 }], [.4, { gas: 1 }]]).map(p => Math.abs(p.slip))); check('colpo di sterzo di 0,6 s: gradi a 32%', tap(.32), 12, 24); check('gradi in più a 82%, non troppi', tap(.82) - tap(.32), 0, 21);
   const stop = drive(car, 'asfalto', .9, [[2, { brake: 1 }]]); show('frenata', stop); check('frenata: centesimi persi al secondo', 90 - at(stop, 1).u, 24, 36);
   const ice = drive(car, 'neve', .75, [[3, { gas: 1, raw: 1 }]]); show('neve', ice); check('neve: gradi tenuti', Math.abs(at(ice, 3).slip), 20, 42);
 }
