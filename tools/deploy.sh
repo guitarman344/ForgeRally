@@ -32,7 +32,7 @@ fi
 
 echo "== server delle gare -> nipogi"
 # fisica, pista e regole devono essere le stesse del gioco pubblicato
-if CHANGED=$(rsync -ciR $N -e "$SSH" package.json js/bot.js js/data.js js/net.js js/physics.js js/race.js js/stages.js js/sync.js js/track.js \
+if CHANGED=$(rsync -ciR $N -e "$SSH" package.json js/bot.js js/data.js js/flow.js js/net.js js/physics.js js/race.js js/stages.js js/sync.js js/track.js \
   server/package.json server/package-lock.json server/prova.mjs server/server.mjs nipogi:forge-rally/); then
   if [ -n "$CHANGED" ]; then echo "$CHANGED"; echo "file cambiati: per attivarli  ssh -t nipogi 'sudo systemctl restart forge-rally'"; else echo "già aggiornato"; fi
 else echo "nipogi non raggiungibile: server delle gare NON aggiornato"; fi

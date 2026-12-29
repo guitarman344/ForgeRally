@@ -2,6 +2,7 @@
 import { CARS, DIFFICULTY } from './data.js';
 import { STAGES } from './stages.js';
 import { connect } from './net.js';
+import { VERSION } from './sync.js';
 
 // on: { via(messaggio), lost(), car(chiave), stage(circuito della stanza) }
 export function createLobby($, saved, store, on) {
@@ -22,7 +23,7 @@ export function createLobby($, saved, store, on) {
   function enter(code) {
     if (net) return; saved.nick = $('nick').value.trim(); store(); say('Collegamento…');
     const here = net = connect({
-      open: () => here.send({ t: 'ciao', name: saved.nick, car: saved.car, level: saved.level, stage: saved.stage, code }), no: m => { drop(); say(m.why); },
+      open: () => here.send({ t: 'ciao', v: VERSION, name: saved.nick, car: saved.car, level: saved.level, stage: saved.stage, code }), no: m => { drop(); say(m.why); },
       room: m => { const first = !room; room = m; if (first) say(''); draw(); on.stage(room.stage); }, via: m => { say(''); show(false); on.via(m); },
       lost: () => { const had = room; drop(); on.lost(!!had); say(had ? 'Collegamento perso: rientra nella stanza con lo stesso codice.' : 'Il server delle gare non risponde. Riprova tra poco.'); if (had) $('code').value = had.code; },
     }); draw();

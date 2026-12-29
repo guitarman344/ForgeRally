@@ -36,7 +36,7 @@ vec4 A(vec2 u,float k){float b=fbm(u+.4,vec2(4.)),r=ruts(u),f=ns(u,vec2(330.));v
  float d=min(u.x,1.-u.x)+(fbm(u,vec2(6.,12.))-.5)*.16;c=mix(c,${v3(edge)}*(.6+f*.7),ss(.17,.07,d));c*=.80+.4*f;c*=.72+.56*ss(.35,.95,k);float w=${wet.toFixed(2)}*ss(.50,.40,k-.12*b);c=mix(c,c*vec3(.42,.40,.40),w);return vec4(c,mix(${dry.toFixed(2)},.10,w));}`;
 const asphalt = (g1 = [84, 92, 44], g2 = [158, 146, 88]) => `
 float ck(vec2 u){return abs(fbm(u,vec2(5.))-.485);}
-float H(vec2 u){vec2 p=cell(u,vec2(230.));float d=min(u.x,1.-u.x);float g=ss(.155,.135,d+(fbm(u,vec2(5.,16.))-.5)*.05);return .5+ss(.5,.0,p.x)*.035*(1.-g)+fbm(u,vec2(6.))*.10-ss(.0035,.0,ck(u))*.07+g*(.05+fbm(u,vec2(60.))*.4);}
+float H(vec2 u){vec2 p=cell(u,vec2(230.));float d=min(u.x,1.-u.x);float g=ss(.155,.135,d+(fbm(u,vec2(5.,16.))-.5)*.05);return .5+ss(.5,.0,p.x)*.010*(1.-g)+fbm(u,vec2(6.))*.08-ss(.0025,.0,ck(u))*ss(.45,.6,fbm(u,vec2(3.,4.)))*.05+g*(.05+fbm(u,vec2(60.))*.4);}
 vec4 A(vec2 u,float k){vec2 p=cell(u,vec2(230.));float b=fbm(u,vec2(3.,4.)),d=min(u.x,1.-u.x),f=ns(u,vec2(400.));float l=.105+(b-.5)*.08+(p.y-.5)*.045*ss(.5,.1,p.x)+(f-.5)*.035;l-=.028*(exp(-pow((u.x-.36)/.045,2.))+exp(-pow((u.x-.64)/.045,2.)));l*=1.-.4*ss(.0035,.0,ck(u))*ss(.45,.6,b);vec3 c=vec3(l)*vec3(1.,.985,.97);float ro=.72+(b-.5)*.2;
  float ln=step(.176,d)*step(d,.187)+step(abs(u.x-.5),.0055)*step(fract(u.y*2.),.5);c=mix(c,vec3(.62,.60,.54),ln*ss(.30,.52,fbm(u,vec2(30.)))*.85);float g=ss(.155,.135,d+(fbm(u,vec2(5.,16.))-.5)*.05);vec3 gr=mix(${v3(g1)},${v3(g2)},fbm(u,vec2(20.)))*(.6+f*.7);c=mix(c,gr,g);return vec4(c,mix(ro,.95,g));}`;
 // roccia: strati orizzontali piegati, crepe verticali, colature scure

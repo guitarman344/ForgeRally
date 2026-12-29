@@ -13,15 +13,16 @@ function drive(car, surf, from, steps) {
 }
 const verbose = process.argv[2], show = (n, o) => verbose && console.log(n, o.filter((_, i) => i % 2 === 1).map(p => `${p.t.toFixed(1)}s ${p.u.toFixed(0)}% ${p.slip.toFixed(0)}° ${p.path.toFixed(2)} m${p.g}`).join(' | '));
 const at = (o, t) => o.find(p => p.t >= t - 1e-6) || o.at(-1), when = (o, u) => o.find(p => p.u >= u)?.t ?? 99;
-for (const car of Object.keys(CARS)) {
+for (const car of ['grillo', 'mulo', 'vespro']) { // le auto arrivate dopo sono pensate per la guida arcade
   console.log(CARS[car].name);
   const go = drive(car, 'asfalto', 0, [[16, { gas: 1 }]]); show('partenza', go);
   check('partenza: secondi per arrivare a 34%', when(go, 34), 2.2, 3.3); check('partenza: secondi per arrivare a 68%', when(go, 68), 4.4, 5.9); check('velocità dopo 16 s', at(go, 16).u, 95, 102);
+  // i limiti minimi del traverso servono: sotto, l'auto sembra sui binari
   const turn = drive(car, 'asfalto', .82, [[4, { gas: 1, raw: 1 }], [1.2, { gas: 1 }]]); show('curva piena', turn);
-  check('sterzo pieno da 82%: gradi di traverso dopo 0,7 s', Math.abs(at(turn, .7).slip), 16, 32); check('gradi tenuti a gas pieno', Math.abs(at(turn, 3).slip), 20, 40); check('gradi in più tra 2 e 4 s', Math.abs(at(turn, 4).slip) - Math.abs(at(turn, 2).slip), -5, 5);
-  check('velocità dopo 1,5 s', at(turn, 1.5).u, 58, 74); check('velocità tenuta di traverso', at(turn, 4).u, 45, 66); check('rotazione tenuta (rad/s)', at(turn, 3).path, 1.3, 1.9);
-  check('gradi rimasti 0,6 s dopo aver raddrizzato', Math.abs(at(turn, 4.6).slip), 0, 14); check('gradi dopo 1,2 s', Math.abs(at(turn, 5.2).slip), 0, 3);
-  const fast = drive(car, 'sterrato', .82, [[2, { gas: 1, raw: .5 }]]); show('curva veloce', fast); check('mezzo sterzo: velocità persa in 2 s', 82 - at(fast, 2).u, -4, 9);
+  check('sterzo pieno da 82%: gradi di traverso dopo 0,7 s', Math.abs(at(turn, .7).slip), 24, 42); check('gradi tenuti a gas pieno', Math.abs(at(turn, 3).slip), 30, 44); check('gradi in più tra 2 e 4 s', Math.abs(at(turn, 4).slip) - Math.abs(at(turn, 2).slip), -5, 5);
+  check('velocità dopo 1,5 s', at(turn, 1.5).u, 58, 74); check('velocità tenuta di traverso', at(turn, 4).u, 45, 66); check('rotazione tenuta (rad/s)', at(turn, 3).path, 1.2, 1.9);
+  check('gradi rimasti 0,6 s dopo aver raddrizzato', Math.abs(at(turn, 4.6).slip), 8, 24); check('gradi dopo 1,2 s', Math.abs(at(turn, 5.2).slip), 0, 12);
+  const fast = drive(car, 'sterrato', .82, [[2, { gas: 1, raw: .5 }]]); show('curva veloce', fast); check('mezzo sterzo: velocità persa in 2 s', 82 - at(fast, 2).u, -4, 14);
   const stop = drive(car, 'asfalto', .9, [[2, { brake: 1 }]]); show('frenata', stop); check('frenata: centesimi persi al secondo', 90 - at(stop, 1).u, 24, 36);
   const ice = drive(car, 'neve', .75, [[3, { gas: 1, raw: 1 }]]); show('neve', ice); check('neve: gradi tenuti', Math.abs(at(ice, 3).slip), 20, 42);
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Forge Rally</title>
-<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: cinque circuiti tra scogliere, canyon, bosco sotto il temporale e neve di notte, tre giri contro cinque avversari, campionato e prove a tempo con auto fantasma e medaglie. Si sceglie fra tre auto e tre difficoltà, due guide, classica di traverso a gas pieno o moderna con freno a mano e boost, e potenziamenti. Tastiera, gamepad o touch su telefono, regolazioni della guida, replay con riprese da TV, grafica 3D moderna con riflessi e pozzanghere.">
+<meta name="claude:search" content="Gioco di rally arcade in 3D da giocare nel browser: derapate che caricano il turbo, sei potenziamenti e un voto per chi guida pulito. Cinque circuiti tra scogliere, canyon, bosco sotto il temporale e neve di notte, tre giri contro cinque avversari, campionato e prove a tempo con auto fantasma e medaglie. Cinque auto, sei livree, tre difficoltà e tre guide: arcade, sala anni novanta e realistica. Gamepad con vibrazione, tastiera o touch su telefono, gare con gli amici, replay con riprese da TV, grafica 3D con riflessi e pozzanghere.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
@@ -25,8 +25,9 @@
   <h1><span>Forge</span> <span>Rally</span></h1>
   <button id="music1">Musica: sì</button>
   <div id="menu">
-    <div id="pick"><div id="stages" role="group" aria-label="Scegli il circuito"></div><div id="cars" role="group" aria-label="Scegli l'auto"></div></div>
+    <div id="pick"><div id="stages" role="group" aria-label="Scegli il circuito"></div><div id="cars" role="group" aria-label="Scegli l'auto"></div><div id="paints" role="group" aria-label="Scegli la livrea"></div></div>
     <div id="opts">
+      <div id="guides" role="group" aria-label="Guida"><button data-m="arcade"><b>Arcade</b><span>derapa e turbo</span></button><button data-m="classica"><b>Sala '97</b><span>traversi lunghi</span></button><button data-m="moderna"><b>Realistica</b><span>più peso</span></button></div>
       <div id="levels" role="group" aria-label="Difficoltà"></div>
       <button id="go" disabled>Caricamento…</button>
       <button id="cup" disabled>Campionato</button>
@@ -39,13 +40,15 @@
 
 <section id="help" class="panel" hidden aria-label="Come si gioca">
   <h2>Come si gioca</h2>
-  <p>Tre giri contro cinque avversari. <span class="cl">Tieni giù il gas: a sterzo pieno l'auto si mette di traverso e ci resta, lasciando lo sterzo torna dritta. Un colpo di freno la fa girare di più. </span><span class="mo">Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica. </span>Chi dà gas appena prima del via parte a razzo; chi resta in coda a un'altra auto prende la scia.</p>
+  <p>Tre giri contro cinque avversari. <span class="ar">In curva tieni premuto <span class="kb">Spazio</span><span class="tc">Derapa</span>: l'auto si mette di traverso, la curva si stringe e il turbo si carica in tre livelli, azzurro, arancio e fucsia. Lascia il tasto e parte la spinta. </span><span class="cl">Tieni giù il gas: a sterzo pieno l'auto si mette di traverso e ci resta, lasciando lo sterzo torna dritta. Togliendo gas stringe la curva; controsterzando la riprendi. </span><span class="re">Sterza e tocca <span class="kb">Spazio</span><span class="tc">Derapa</span> per derapare, poi raddrizza l'auto senza toccare la roccia: il boost si carica. </span>Chi dà gas appena prima del via parte a razzo; chi resta in coda a un'altra auto prende la scia.</p>
+  <p><b>Guida pulita.</b> Curve pulite, derapate, sorpassi e sfiorate fanno salire il ritmo: i punti stile si moltiplicano<span class="ar">, il boost si ricarica e l'auto corre un filo di più</span>. Muri, contatti e uscite di strada lo fanno scendere. A ritmo d'oro le casse danno potenziamenti migliorati. All'arrivo il voto, da D a S, vale punti in più nel campionato.</p>
   <div class="cols">
-    <dl class="tc"><div><dt>Pollice sinistro</dt><dd>sterzo, scorrendo ai lati</dd></div><div><dt>Gas</dt><dd>accelera</dd></div><div><dt>Freno</dt><dd>frena e va indietro</dd></div><div class="mo"><dt>Derapa</dt><dd>gas e freno a mano insieme</dd></div><div class="mo"><dt>Boost</dt><dd>gas e boost insieme</dd></div><div><dt>Riquadro in alto</dt><dd>usa il potenziamento</dd></div></dl>
-    <dl class="kb"><div><dt>WASD o frecce</dt><dd>guida</dd></div><div class="mo"><dt>Spazio</dt><dd>freno a mano</dd></div><div class="mo"><dt>Maiuscolo</dt><dd>boost</dd></div><div class="cl"><dt>Maiusc destro o X</dt><dd>marcia su, col cambio manuale</dd></div><div class="cl"><dt>Maiusc sinistro o Z</dt><dd>marcia giù</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>C</dt><dd>cambia vista</dd></div><div><dt>B</dt><dd>guarda indietro</dd></div><div><dt>N</dt><dd>note delle curve</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>Esc</dt><dd>pausa</dd></div><div><dt>T</dt><dd>regolazioni</dd></div><div><dt>M</dt><dd>audio</dd></div></dl>
+    <dl class="tc"><div><dt>Pollice sinistro</dt><dd>sterzo, scorrendo ai lati</dd></div><div><dt>Gas</dt><dd>accelera</dd></div><div><dt>Freno</dt><dd>frena e va indietro</dd></div><div class="mo"><dt>Derapa</dt><dd>gas e derapata insieme</dd></div><div class="mo"><dt>Boost</dt><dd>gas e boost insieme</dd></div><div><dt>Riquadro in alto</dt><dd>usa il potenziamento</dd></div></dl>
+    <dl class="kb"><div class="head">Tastiera</div><div><dt>WASD o frecce</dt><dd>guida</dd></div><div class="mo"><dt>Spazio</dt><dd>derapata</dd></div><div class="mo"><dt>Maiuscolo</dt><dd>boost</dd></div><div class="cl"><dt>X o Z</dt><dd>marcia su o giù, col cambio manuale</dd></div><div><dt>E</dt><dd>potenziamento</dd></div><div><dt>B</dt><dd>guarda indietro</dd></div><div><dt>C, N</dt><dd>vista, note delle curve</dd></div><div><dt>R</dt><dd>torna in pista</dd></div><div><dt>T, M, Esc</dt><dd>regolazioni, audio, pausa</dd></div></dl>
+    <dl class="kb"><div class="head">Gamepad</div><div><dt>Leva sinistra</dt><dd>sterzo</dd></div><div><dt>Grilletti</dt><dd>gas e freno</dd></div><div class="ar"><dt>A o RB</dt><dd>derapata</dd></div><div class="ar"><dt>B o LB</dt><dd>boost</dd></div><div class="re"><dt>A, B</dt><dd>freno a mano, boost</dd></div><div class="cl"><dt>RB, LB</dt><dd>marcia su o giù, col cambio manuale</dd></div><div><dt>X</dt><dd>potenziamento</dd></div><div><dt>Y</dt><dd>guarda indietro</dd></div><div><dt>Croce su e giù</dt><dd>vista, note delle curve</dd></div><div><dt>Select, Start</dt><dd>torna in pista, pausa</dd></div></dl>
     <ul id="items"></ul>
   </div>
-  <p><span class="kb">Gamepad: grilletti per gas e freno, <span class="mo">A freno a mano, B boost, </span>X potenziamento, Y torna in pista, RB cambia vista, LB guarda indietro<span class="cl"> (col cambio manuale: marcia su e giù)</span>. Guida classica o moderna e cambio si scelgono con T, durante la gara. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso. Le frecce in alto sono le note: il numero va da 1, curva stretta, a 6, da fare in pieno.</p>
+  <p><span class="kb">Vibrazione e sensibilità della leva si regolano in Pausa, Regolazioni. </span><span class="tc">Prima delle curve l'auto frena da sola: puoi spegnere questo aiuto in Pausa, Regolazioni. Il pollice destro può scorrere da un tasto all'altro. Con il telefono in orizzontale vedi più pista. </span>Dove vedi un cerchio lampeggiante a terra sta per cadere un masso. Le frecce in alto sono le note: il numero va da 1, curva stretta, a 6, da fare in pieno.</p>
   <button id="helpClose">Chiudi</button>
 </section>
 
@@ -70,12 +73,13 @@
 
 <section id="results" class="panel" hidden aria-label="Risultati">
   <h2 id="place"></h2>
-  <table><thead><tr><th>Pos.</th><th>Pilota</th><th id="colCar">Auto</th><th>Tempo</th><th>Giro migliore</th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr><th>Pos.</th><th>Pilota</th><th id="colCar">Auto</th><th>Tempo</th><th>Giro migliore</th><th>Guida</th></tr></thead><tbody id="rows"></tbody></table>
+  <div id="grade" hidden></div>
   <p id="recap"></p>
   <div class="row"><button id="again">Ancora</button><button id="replay1" class="alt">Replay</button><button id="menuBtn2" class="alt">Menu</button></div>
 </section>
 
-<div id="pause" hidden><h2>Pausa</h2><button id="resume">Riprendi</button><button id="back" class="alt">Torna in pista</button><button id="replay2" class="alt">Replay</button><button id="restart" class="alt">Ricomincia</button><button id="camOpt" class="alt"></button><button id="notesOpt" class="alt"></button><button id="menuBtn" class="alt">Menu</button><button id="sound" class="alt">Audio: sì</button><button id="music2" class="alt">Musica: sì</button><button id="mute" class="alt tc">Non senti nulla?</button></div>
+<div id="pause" hidden><h2>Pausa</h2><button id="resume">Riprendi</button><button id="back" class="alt">Torna in pista</button><button id="replay2" class="alt">Replay</button><button id="restart" class="alt">Ricomincia</button><button id="tuneOpt" class="alt">Regolazioni</button><button id="camOpt" class="alt"></button><button id="notesOpt" class="alt"></button><button id="menuBtn" class="alt">Menu</button><button id="sound" class="alt">Audio: sì</button><button id="music2" class="alt">Musica: sì</button><button id="mute" class="alt tc">Non senti nulla?</button></div>
 
 <section id="ears" class="panel" hidden aria-label="Prova dei suoni">
   <h2>Prova suoni</h2>
@@ -102,12 +106,15 @@
 
 <button id="tuneBtn" aria-expanded="false" aria-controls="tune" hidden>Regolazioni</button>
 <aside id="tune" hidden aria-label="Regolazioni della guida">
-  <div id="presets"><button data-p="classica">Classica</button><button data-p="moderna">Moderna</button></div>
+  <div id="presets"><button data-p="arcade">Arcade</button><button data-p="classica">Sala '97</button><button data-p="moderna">Realistica</button></div>
   <div id="sliders"></div>
   <div id="gfx" role="group" aria-label="Qualità dell'immagine"><span>Grafica</span><button data-g="auto">Auto</button><button data-g="alta">Alta</button><button data-g="leggera">Leggera</button></div>
   <button id="gearOpt" class="alt kb cl"></button>
   <button id="autoBrake" class="alt tc"></button>
+  <button id="rumbleOpt" class="alt"></button>
+  <button id="stickOpt" class="alt kb"></button>
   <button id="copy" class="alt">Copia valori</button>
+  <button id="tuneClose">Chiudi</button>
 </aside>
 <script type="module" src="js/main.js" onerror="document.getElementById('go').textContent='Ricarica la pagina'"></script>
 </body>
