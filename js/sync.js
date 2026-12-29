@@ -2,7 +2,7 @@
 import { ITEMS } from './data.js';
 import { stepCar, smoothSteer, DT } from './physics.js';
 
-const NUM = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'w', 'steer', 'boost', 'turboT', 'slowT', 'shieldT', 'band'], HEAD = 8, KINDS = Object.keys(ITEMS);
+const NUM = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'w', 'steer', 'boost', 'turboT', 'slowT', 'shieldT', 'band', 'draft'], HEAD = 8, KINDS = Object.keys(ITEMS);
 export const SIZE = HEAD + NUM.length;
 const round = v => Math.round(v * 1000) / 1000, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 

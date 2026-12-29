@@ -30,7 +30,8 @@ export function buildTrack(def) {
     const c = b.at * length;
     for (const p of S) { const u = (p.s - c) / b.len; if (Math.abs(u) < 0.5) p.y += b.h * (0.5 + 0.5 * Math.cos(u * 2 * Math.PI)); }
   }
-  const ramps = def.ramps.map(r => ({ ...r, s0: r.at * length }));
+  const ramps = def.ramps.map(r => ({ ...r, s0: r.at * length })), tunnels = (def.tunnels || []).map(t => ({ a: Math.round(t.at * length / step), b: Math.round((t.at * length + t.len) / step) }));
+  for (const t of tunnels) for (let i = t.a; i <= t.b; i++) S[i % N].cave = true; // galleria
   S.forEach((p, i) => {
     const a = S[(i + N - 1) % N], b = S[(i + 1) % N], l = Math.hypot(b.x - a.x, b.z - a.z);
     p.tx = (b.x - a.x) / l; p.tz = (b.z - a.z) / l;
@@ -58,12 +59,12 @@ export function buildTrack(def) {
     let y = p.y + (q.y - p.y) * t, grad = (q.y - p.y) / step;
     const s = p.s + t * step, half = p.half + (q.half - p.half) * t;
     for (const r of ramps) if (s >= r.s0 && s < r.s0 + r.len && lat > r.from && lat < r.to) { y += r.h * (s - r.s0) / r.len; grad += r.h / r.len; }
-    return { i, s, lat, y, grad, tx, tz, half, wall: half + def.verge, surf: Math.abs(lat) > half ? 'bordo' : p.surf };
+    return { i, s, lat, y, grad, tx, tz, half, wall: half + def.verge, surf: Math.abs(lat) > half ? 'bordo' : p.surf, road: p.surf };
   }
   // traiettoria: un elastico teso dentro la pista, poi ammorbidito. La usano gli avversari.
   const lim = i => S[i].half - 1.9; let line = new Float64Array(N); const X = i => S[i].x - S[i].tz * line[i], Z = i => S[i].z + S[i].tx * line[i];
   for (let n = 0; n < 500; n++) for (let i = 0; i < N; i++) { const a = (i + N - 2) % N, b = (i + 2) % N, d = ((X(a) + X(b)) / 2 - X(i)) * -S[i].tz + ((Z(a) + Z(b)) / 2 - Z(i)) * S[i].tx; line[i] = Math.max(-lim(i), Math.min(lim(i), line[i] + d * .9)); }
   for (let n = 0; n < 6; n++) line = line.map((_, i) => { let s = 0; for (let j = -7; j <= 7; j++) s += line[(i + j + N) % N]; return s / 15; });
   const lineK = line.map((_, i) => { const a = (i + N - 5) % N, b = (i + 5) % N, ax = X(i) - X(a), az = Z(i) - Z(a), bx = X(b) - X(i), bz = Z(b) - Z(i); return 2 * (ax * bz - az * bx) / ((Math.hypot(ax, az) + Math.hypot(bx, bz)) * Math.hypot(ax, az) * Math.hypot(bx, bz) || 1) * 1; });
-  return { def, line, lineK, samples: S, N, step, length, ramps, query };
+  return { def, line, lineK, samples: S, N, step, length, ramps, tunnels, query };
 }

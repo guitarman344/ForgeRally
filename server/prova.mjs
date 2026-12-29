@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { createServer } from './server.mjs';
 import { connect } from '../js/net.js';
 import { buildTrack } from '../js/track.js';
-import { TRACK, TUNINGS } from '../js/data.js';
+import { ONLINE } from '../js/data.js';
+import { STAGES } from '../js/stages.js';
 import { createRace } from '../js/race.js';
 import { botInput, newMind } from '../js/bot.js';
 import { DT } from '../js/physics.js';
 
-const track = buildTrack(TRACK), tune = TUNINGS.moderna, sleep = ms => new Promise(r => setTimeout(r, ms)), server = createServer({ port: 0, laps: 1 });
+const PISTA = process.argv[2] || 'tuono', tracks = {}, trackOf = id => tracks[id] ||= buildTrack(STAGES[id]), tune = ONLINE, sleep = ms => new Promise(r => setTimeout(r, ms)), server = createServer({ port: 0, laps: 1 });
 await new Promise(r => server.web.on('listening', r)); const url = `ws://127.0.0.1:${server.web.address().port}/`;
 
 class SlowSocket { // ritardo da 40 a 90 ms per direzione, senza cambiare l'ordine
@@ -18,19 +19,21 @@ class SlowSocket { // ritardo da 40 a 90 ms per direzione, senza cambiare l'ordi
 }
 function player(name, car, code, pace) {
   const p = { name, room: null, race: null, why: '', picks: 0, uses: 0, onRoom: null }; const mind = newMind(0);
-  p.net = connect({ open() { p.net.send({ t: 'ciao', name, car, code }); }, room(m) { p.room = m; }, no(m) { p.why = m.why; }, lost() { p.lost = true; }, via(m) { p.at = m.at; p.race = createRace(track, { grid: p.net.grid(m), difficulty: m.level, laps: m.laps }); p.race.remote = true; } }, url, SlowSocket);
+  p.net = connect({ open() { p.net.send({ t: 'ciao', name, car, code, stage: 'stagioni' }); }, room(m) { p.room = m; }, no(m) { p.why = m.why; }, lost() { p.lost = true; }, via(m) { p.at = m.at; p.stage = m.stage; track = p.track = trackOf(m.stage); p.race = createRace(track, { grid: p.net.grid(m), difficulty: m.level, laps: m.laps }); p.race.remote = true; } }, url, SlowSocket);
   const timer = setInterval(() => {
     const R = p.race; if (!R || p.net.now() < p.at) return; R.started = true;
     while (R.time + DT <= p.net.now() - p.at) { R.events.length = 0; p.net.pull(R, p.at, track, tune); p.picks += R.events.filter(e => e.type === 'pick' && e.r === R.me).length; p.uses += R.events.filter(e => e.type === 'use' && e.r === R.me).length; if (R.me.c.item && Math.random() < .02) p.net.send({ t: 'usa' }); R.step(botInput(R.me.c, track, tune, { pace, mind }), tune); p.net.push(R); }
   }, 8);
   p.stop = () => { clearInterval(timer); p.net.close(); }; return p;
 }
+let track; // circuito della gara in corso
 const until = async (what, f, ms) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) throw new Error('tempo scaduto: ' + what); await sleep(20); } };
 
 const lost = player('Nessuno', 'mulo', 'ZZZZ', .9); await until('codice sbagliato', () => lost.why, 3000); assert.match(lost.why, /non trovata/); lost.stop();
 const A = player('Anna', 'vespro', undefined, .9); await until('stanza', () => A.room, 3000);
 const B = player('Anna', 'grillo', A.room.code.toLowerCase(), .82); await until('ingresso', () => B.room?.players.length === 2, 3000);
 assert.deepEqual(B.room.players.map(p => p.name), ['Anna', 'Anna 2'], 'nomi uguali distinti'); B.net.send({ t: 'via' }); await sleep(300); assert.equal(A.race, null, 'solo chi ha aperto la stanza dà il via');
+assert.equal(A.room.stage, 'stagioni', 'circuito di partenza'); B.net.send({ t: 'pista', stage: 'orso' }); A.net.send({ t: 'pista', stage: 'inesistente' }); await sleep(300); assert.equal(B.room.stage, 'stagioni', 'solo chi ha aperto la stanza sceglie il circuito'); A.net.send({ t: 'pista', stage: PISTA }); await until('cambio di circuito', () => B.room.stage === PISTA, 3000);
 await sleep(1200); A.net.send({ t: 'via' }); await until('partenza', () => A.race?.started && B.race?.started, 9000);
 
 const gaps = [], bots = []; const view = (from, to) => { const real = from.race.me.c, seen = to.race.racers.find(r => r.n === from.race.me.n).c; return Math.hypot(real.x - seen.x, real.z - seen.z); };

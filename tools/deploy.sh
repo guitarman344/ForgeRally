@@ -17,22 +17,22 @@ for f in js/*.js server/server.mjs; do node --check "$f"; done
 
 echo "== gioco -> $URL"
 if $SSH aessestudio true 2>/dev/null; then
-  [ -n "$N" ] || $SSH aessestudio "mkdir -p $DIR/js $DIR/lib $DIR/fonts"   # su Aruba rsync non crea le cartelle nuove
+  [ -n "$N" ] || $SSH aessestudio "mkdir -p $DIR/js $DIR/lib $DIR/fonts $DIR/img"   # su Aruba rsync non crea le cartelle nuove
   if [ -n "$N" ] && ! $SSH aessestudio "test -d $DIR"; then echo "prima pubblicazione: carica tutto"
   else
-    for d in lib fonts js; do rsync -rci $N --exclude .DS_Store "$d/" "aessestudio:$DIR/$d/"; done
+    for d in lib fonts img js; do rsync -rci $N --exclude .DS_Store "$d/" "aessestudio:$DIR/$d/"; done
     rsync -ci $N style.css web/.htaccess "aessestudio:$DIR/"
     rsync -ci $N index.html "aessestudio:$DIR/"
   fi
 else
   echo "SSH non disponibile: carico via FTPS"
-  for d in lib fonts js; do python3 -I "$FTP_SYNC" "$d" "$DIR/$d" $N; done
+  for d in lib fonts img js; do python3 -I "$FTP_SYNC" "$d" "$DIR/$d" $N; done
   for f in style.css web/.htaccess index.html; do python3 -I "$FTP_SYNC" "$f" "$DIR" $N; done
 fi
 
 echo "== server delle gare -> nipogi"
 # fisica, pista e regole devono essere le stesse del gioco pubblicato
-if CHANGED=$(rsync -ciR $N -e "$SSH" package.json js/bot.js js/data.js js/net.js js/physics.js js/race.js js/sync.js js/track.js \
+if CHANGED=$(rsync -ciR $N -e "$SSH" package.json js/bot.js js/data.js js/net.js js/physics.js js/race.js js/stages.js js/sync.js js/track.js \
   server/package.json server/package-lock.json server/prova.mjs server/server.mjs nipogi:forge-rally/); then
   if [ -n "$CHANGED" ]; then echo "$CHANGED"; echo "file cambiati: per attivarli  ssh -t nipogi 'sudo systemctl restart forge-rally'"; else echo "già aggiornato"; fi
 else echo "nipogi non raggiungibile: server delle gare NON aggiornato"; fi
@@ -41,7 +41,7 @@ else echo "nipogi non raggiungibile: server delle gare NON aggiornato"; fi
 
 echo "== verifica online"
 T=$(mktemp); trap 'rm -f "$T"' EXIT; BAD=0
-for f in index.html style.css js/*.js lib/*.js fonts/*.woff2; do
+for f in index.html style.css js/*.js lib/*.js fonts/*.woff2 img/*.webp; do
   U=$URL$f; [ "$f" != index.html ] || U=$URL   # /index.html viene rimandato alla cartella
   curl -fsS -m 60 -o "$T" "$U" && cmp -s "$f" "$T" || { echo "diverso online: $f"; BAD=1; }
 done

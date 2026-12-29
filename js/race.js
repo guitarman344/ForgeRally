@@ -67,6 +67,13 @@ export function createRace(track, { grid = null, car = 'mulo', difficulty = 'nor
     r.mind.stuck = c.speed < 2.5 || c.forward < -1 ? r.mind.stuck + DT : 0; if (r.mind.stuck > 2.2) { placeOnTrack(c, track, c.idx); c.q = track.query(c.x, c.z, c.idx); r.mind.stuck = 0; r.prevS = track.samples[c.idx].s; }
     return i;
   }
+  // scia: chi sta attaccato alla coda di un'altra auto prende velocità
+  function slipstream(r) {
+    const c = r.c, fx = Math.sin(c.h), fz = Math.cos(c.h); let pull = 0;
+    if (c.speed > 24 && c.grounded) for (const o of racers) if (o !== r && o.c.speed > 20) { const dx = o.c.x - c.x, dz = o.c.z - c.z, f = dx * fx + dz * fz, l = Math.abs(dx * -fz + dz * fx); if (f > 3 && f < 22 && l < 1.9) pull = Math.max(pull, 1 - Math.max(0, f - 12) / 10); }
+    const was = c.draft; c.draft = clamp(was + (pull > was ? 1.1 : -1.4) * DT, 0, Math.max(pull, was)); if (was < .55 && c.draft >= .55 && race.time - (r.drafted || -9) > 12) { r.drafted = race.time; events.push({ type: 'draft', r }); }
+  }
+  race.launch = (r = me) => { r.c.turboT = 1.1; events.push({ type: 'launch', r }); }; // gas premuto un attimo prima del via
   race.use = (r = me) => use(r);
   race.reset = () => { placeOnTrack(me.c, track, me.c.idx); me.c.q = track.query(me.c.x, me.c.z, me.c.idx); me.prevS = track.samples[me.c.idx].s; };
   race.sync = t => { // in rete fa fede l'orologio del server: se qui si è perso tempo, tempo e massi lo raggiungono
@@ -78,7 +85,7 @@ export function createRace(track, { grid = null, car = 'mulo', difficulty = 'nor
     events.length = 0; if (!race.started) return; race.time += DT;
     for (const r of racers) {
       const c = r.c, i = r.net ? race.time - r.seen > .5 ? IDLE : r.input || IDLE : r.cpu || r.done || race.auto ? think(r, tune) : input; r.input = i; r.bump -= DT;
-      smoothSteer(c, i.raw, i.analog); stepCar(c, i, track, tune);
+      slipstream(r); smoothSteer(c, i.raw, i.analog); stepCar(c, i, track, tune);
     }
     collide(); stepRocks(DT);
     for (const r of racers) {

@@ -1,12 +1,19 @@
 // Musica originale composta e suonata dal codice: batteria, basso, due chitarre distorte e una melodia.
 // Si calcola una volta sola, fuori dal gioco, e poi gira in ciclo.
-const BPM = 134, STEP = 60 / BPM / 4, BARS = 16, SR = 32000;
+const BARS = 16, SR = 32000;
 const hz = m => 440 * 2 ** ((m - 69) / 12);
-const ROOT = [40, 40, 43, 45, 40, 40, 36, 38, 36, 38, 40, 40, 36, 38, 43, 35]; // giro di accordi, uno per battuta
-const RIFF = 'X.xxX.x.X.xxx.X.', STAB = 'X.....X...X.....', KICK = ['x.....x...x.....', 'x..x..x...x..x..'], SNARE = ['....X.......X..o', '....X..o.o..X...'];
-const LEAD = [[0, 76, 3], [3, 79, 3], [6, 81, 4], [10, 79, 2], [12, 76, 4], [16, 74, 3], [19, 76, 3], [22, 78, 6], [28, 74, 4], [32, 71, 6], [38, 74, 2], [40, 76, 12], [56, 79, 2], [58, 78, 2], [60, 76, 4], [64, 76, 3], [67, 79, 3], [70, 84, 4], [74, 83, 2], [76, 79, 4], [80, 81, 6], [86, 78, 6], [92, 81, 4], [96, 83, 10], [106, 81, 2], [108, 79, 4], [112, 78, 8], [120, 75, 8]];
+// root: giro di accordi, uno per battuta. riff e stab: chitarre nella prima e nella seconda metà. lead: [passo, nota, durata] della melodia.
+const SONGS = [
+  { bpm: 134, root: [40, 40, 43, 45, 40, 40, 36, 38, 36, 38, 40, 40, 36, 38, 43, 35], riff: 'X.xxX.x.X.xxx.X.', stab: 'X.....X...X.....', kick: ['x.....x...x.....', 'x..x..x...x..x..'], snare: ['....X.......X..o', '....X..o.o..X...'],
+    lead: [[0, 76, 3], [3, 79, 3], [6, 81, 4], [10, 79, 2], [12, 76, 4], [16, 74, 3], [19, 76, 3], [22, 78, 6], [28, 74, 4], [32, 71, 6], [38, 74, 2], [40, 76, 12], [56, 79, 2], [58, 78, 2], [60, 76, 4], [64, 76, 3], [67, 79, 3], [70, 84, 4], [74, 83, 2], [76, 79, 4], [80, 81, 6], [86, 78, 6], [92, 81, 4], [96, 83, 10], [106, 81, 2], [108, 79, 4], [112, 78, 8], [120, 75, 8]] },
+  { bpm: 148, root: [45, 45, 38, 40, 45, 45, 38, 40, 42, 38, 45, 40, 42, 38, 40, 40], riff: 'X.X.xX.xX.X.xXx.', stab: 'X..X..X...X.X...', kick: ['x...x...x...x...', 'x...x.x.x...x.x.'], snare: ['....X.......X...', '....X..o....X.o.'],
+    lead: [[0, 78, 4], [4, 81, 4], [8, 80, 2], [10, 78, 2], [12, 76, 4], [16, 74, 6], [22, 76, 2], [24, 78, 8], [32, 76, 4], [36, 73, 4], [40, 76, 2], [42, 78, 2], [44, 81, 4], [48, 80, 6], [54, 78, 2], [56, 76, 8], [64, 78, 4], [68, 81, 4], [72, 85, 4], [76, 83, 4], [80, 81, 6], [86, 83, 2], [88, 85, 4], [92, 81, 4], [96, 83, 6], [102, 81, 2], [104, 80, 4], [108, 78, 4], [112, 76, 4], [116, 80, 4], [120, 83, 8]] },
+  { bpm: 122, root: [38, 38, 46, 48, 38, 38, 41, 36, 38, 46, 41, 48, 38, 46, 43, 45], riff: 'X.xxX.xxX.xxX.xx', stab: 'X.......X..X....', kick: ['x.xxx.xxx.xxx.xx', 'x.xxx.xxx.xx..x.'], snare: ['....X.......X...', '....X.......X.oX'],
+    lead: [[0, 74, 6], [6, 77, 2], [8, 81, 8], [16, 82, 4], [20, 81, 4], [24, 77, 8], [32, 79, 4], [36, 81, 4], [40, 84, 6], [46, 82, 2], [48, 79, 8], [56, 76, 8], [64, 74, 3], [67, 77, 3], [70, 81, 2], [72, 86, 8], [80, 84, 4], [84, 82, 4], [88, 81, 4], [92, 77, 4], [96, 79, 6], [102, 82, 2], [104, 81, 4], [108, 79, 4], [112, 76, 4], [116, 73, 4], [120, 76, 4], [124, 81, 4]] },
+];
 
-export async function renderMusic() {
+export async function renderMusic(song = 0) {
+  const { bpm, root: ROOT, riff: RIFF, stab: STAB, kick: KICK, snare: SNARE, lead: LEAD } = SONGS[song], STEP = 60 / bpm / 4;
   const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, len = BARS * 16 * STEP, tail = 1.6, c = new Off(2, Math.ceil((len + tail) * SR), SR);
   const G = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, F = (type, f, q, to, db = 0) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = db; b.connect(to); return b; };
   const P = (v, to) => { if (!c.createStereoPanner) return G(1, to); const p = c.createStereoPanner(); p.pan.value = v; p.connect(to); return p; };
