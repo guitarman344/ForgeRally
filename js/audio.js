@@ -4,7 +4,7 @@ import { SR, ENGINES, STEPS, LOOPS, SHOTS, engineLoop, echo } from './synth.js';
 import { renderMusic } from './music.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0], IDLE = 1100, RIVAL = 4100;
-const HALL = { canyon: .5, bosco: .2, neve: .12, campagna: .08 }; // quanta eco restituisce ogni ambiente
+const CAVE = .9; // eco rispetto al suono diretto: solo dentro una galleria. All'aperto niente, nemmeno nel canyon
 const ROLL = { sterrato: 'ghiaia', bordo: 'ghiaia', neve: 'neve', fango: 'fango', asfalto: 'asfalto' };
 
 export function createAudio() {
@@ -55,8 +55,8 @@ export function createAudio() {
     try { ctx = new AC({ latencyHint: 'interactive' }); } catch { ctx = new AC(); } unlock();
     comp = ctx.createDynamicsCompressor(); comp.threshold.value = -13; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16; guard = ctx.createWaveShaper(); { const a = new Float32Array(2049); for (let i = 0; i < a.length; i++) { const x = i / 1024 - 1, m = Math.abs(x); a[i] = Math.sign(x) * (m < .7 ? m : .7 + .27 * Math.tanh((m - .7) / .27)); } guard.curve = a; } comp.connect(guard); setRoute(route); // guard arrotonda i picchi invece di tagliarli
     master = gain(on ? level() : 0, phone() ? filter('highpass', 95, .7, filter('peaking', 1900, .8, comp, 2.5)) : filter('highpass', 28, .7, comp)); // il telefono non rende i bassi profondi: toglierli lascia spazio al resto
-    hall = gain(.2); bus = { car: gain(0, master), rivals: gain(1, master), fx: gain(.85, master), ui: gain(.5, master), music: gain(0, master) };
-    need('eco', d => { const k = SR / ctx.sampleRate, n = Math.floor(d[0].length / k), v = ctx.createConvolver(); v.normalize = false; v.buffer = buffer('eco', d.map(s => { const o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * k, a = Math.floor(x); o[i] = (s[a] + ((s[a + 1] || 0) - s[a]) * (x - a)) * .5 * k; } return o; }), ctx.sampleRate); hall.connect(v); v.connect(gain(.55, master)); });
+    hall = gain(0); bus = { car: gain(0, master), rivals: gain(1, master), fx: gain(.85, master), ui: gain(.5, master), music: gain(0, master) };
+    need('eco', d => { const k = SR / ctx.sampleRate, n = Math.floor(d[0].length / k), v = ctx.createConvolver(); v.normalize = false; v.buffer = buffer('eco', d.map(s => { const o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * k, a = Math.floor(x); o[i] = (s[a] + ((s[a + 1] || 0) - s[a]) * (x - a)) * k; } return o; }), ctx.sampleRate); hall.connect(v); v.connect(master); });
     for (const k of ['rivals', 'fx']) bus[k].connect(hall); bus.tail = gain(.6, hall); if (music) { compose(); playSong(); } if (cast) build();
   }
 
@@ -75,7 +75,7 @@ export function createAudio() {
     if (floor) return; floor = {}; for (const k in LOOPS) need(k, d => { const g = gain(0, bus.car), s = loop(k, d, g); s.start(0, Math.random()); floor[k] = { g, s }; });
     const whine = (type, to) => { const o = ctx.createOscillator(), g = gain(0, to); o.type = type; o.connect(g); o.start(); return { o, g }; }; floor.turbo = whine('sine', bus.car); floor.gear = whine('triangle', filter('lowpass', 2600, .7, bus.car));
   }
-  let still = false; const quiet = () => { if (!ctx || !bus || still) return; still = true; slide(bus.car.gain, 0, .06); for (const v of voices) slide(v.g.gain, 0, .06); };
+  let still = false; const quiet = () => { if (!ctx || !bus || still) return; still = true; slide(bus.car.gain, 0, .06); slide(hall.gain, 0, .06); for (const v of voices) slide(v.g.gain, 0, .06); };
 
   // --- colpi singoli: volume, intonazione appena diversa ogni volta, lato da cui arrivano
   function hit(k, vol = 1, { rate = 1, vary = .06, pan = 0, to = 'fx' } = {}) {
@@ -96,13 +96,13 @@ export function createAudio() {
     // prova dei suoni: 1 diretta, 2 attraverso l'elemento <audio>, 3 un semplice file
     test(n) { start(); if (n === 3) { probe ||= new Audio(wav(.9, t => .7 * Math.sin(t * 2 * Math.PI * (t < .3 ? 660 : t < .6 ? 880 : 1100)) * Math.min(1, (.9 - t) * 6))); probe.currentTime = 0; probe.play().catch(() => {}); return; } setRoute(n === 2 ? 'elemento' : 'diretta'); [1, 1.335, 1.67].forEach((r, i) => setTimeout(() => hit('tre', 1.2, { rate: r * 1.5, vary: 0, to: 'ui' }), 60 + i * 300)); },
     setRoute, get route() { return route; },
-    get state() { return !on ? 'no' : ctx && ctx.state !== 'running' ? 'bloccato' : 'sì'; }, get ctx() { return ctx; }, get out() { return guard; }, get levels() { const o = {}; for (const k in floor || {}) o[k] = +floor[k].g.gain.value.toFixed(3); return { ...o, motore: mine && +mine.out.gain.value.toFixed(2), giri: S && Math.round(S.rpm), sp: S && +S.spool.toFixed(2), voci: voices.map(v => +v.g.gain.value.toFixed(2)) }; }, get pending() { return jobs.size + (tune || !music ? 0 : 1); },
+    get state() { return !on ? 'no' : ctx && ctx.state !== 'running' ? 'bloccato' : 'sì'; }, get ctx() { return ctx; }, get out() { return guard; }, get levels() { const o = {}; for (const k in floor || {}) o[k] = +floor[k].g.gain.value.toFixed(3); return { ...o, motore: mine && +mine.out.gain.value.toFixed(2), giri: S && Math.round(S.rpm), eco: +hall.gain.value.toFixed(2), sp: S && +S.spool.toFixed(2), voci: voices.map(v => +v.g.gain.value.toFixed(2)) }; }, get pending() { return jobs.size + (tune || !music ? 0 : 1); },
     cast(kinds) { if (cast && kinds.join() === cast.join()) return; cast = kinds; if (ctx) build(); },
     // o: { cars, self, cam {x, z, rx, rz}, zone, vol, pitch, rev, dt }. cars: tutte le auto in gara, self: indice di quella seguita
     update(c, o) {
       if (!ctx || !bus || !floor) return; still = false; const dt = clamp(o.dt || 1 / 60, .001, .1), kind = cast[o.self]; if (mine?.kind !== kind) { mine?.stop(); mine = engine(kind); S = null; }
       if (c !== lastC || !S) { lastC = c; S = { rpm: IDLE, load: 0, gear: 1, shift: 0, spool: 0, vent: 0, pop: 0, crackle: 0 }; }
-      const vol = o.vol ?? 1, pitch = o.pitch ?? 1, E = ENGINES[kind], G = gearbox(c), top = E.top, gas = c.throttle || 0; slide(bus.car.gain, vol, .06); slide(hall.gain, HALL[o.zone] ?? .15, .4);
+      const vol = o.vol ?? 1, pitch = o.pitch ?? 1, E = ENGINES[kind], G = gearbox(c), top = E.top, gas = c.throttle || 0; slide(bus.car.gain, vol, .06); slide(bus.tail.gain, .6 * vol, .06); slide(hall.gain, o.cave ? CAVE : 0, .12);
       // giri: il motore ha un suo peso, sale e scende in un attimo ma non di scatto
       const x = o.rev !== undefined ? .14 + o.rev * .62 : G.rpm + (c.spin ? .1 : 0), want = IDLE + (Math.min(x, 1) - .14) / .86 * (top - IDLE); if (G.gear !== S.gear && typeof G.gear === 'number') { if (G.gear > S.gear && o.rev === undefined) { S.shift = .1; hit('cambio', .3 * vol); if (gas > .6 && Math.random() < .5) S.crackle = .12; } S.gear = G.gear; }
       S.shift = Math.max(0, S.shift - dt); S.rpm += (want - S.rpm) * Math.min(1, dt * (o.rev !== undefined ? 6 : want > S.rpm ? 16 : 11)); S.t = (S.t || 0) + dt; const cut = o.rev > .6 && S.rpm > want * .93 && S.t % .13 < .06; if (cut) { S.rpm -= top * 1.1 * dt; if (Math.random() < .12) S.crackle = .05; } /* in griglia a tutto gas il limitatore taglia e riattacca */ const load = S.shift > 0 || cut ? 0 : clamp(gas, 0, 1); const was = S.load; S.load += (load - S.load) * Math.min(1, dt * (load > S.load ? 18 : 12)); const u = (S.rpm - IDLE) / (top - IDLE);
