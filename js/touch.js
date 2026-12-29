@@ -8,7 +8,7 @@ export function createTouch(onAction) {
   const root = document.documentElement, set = on => root.classList.toggle('touch', on);
   set(matchMedia('(pointer: coarse)').matches);
   addEventListener('touchstart', () => set(true), { passive: true });
-  addEventListener('keydown', () => set(false)); // con una tastiera collegata i tasti sullo schermo spariscono
+  addEventListener('keydown', e => { if (!e.target.matches?.('input[type=text]')) set(false); }); // con una tastiera collegata i tasti sullo schermo spariscono
 
   const keyAt = (x, y) => { // il tasto più vicino al dito, con un margine generoso
     let best = null, bd = 34; for (const b of keys) { const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = b; } } return best;

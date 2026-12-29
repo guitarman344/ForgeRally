@@ -4,7 +4,7 @@ Gioco di rally arcade in italiano, nello spirito dei rally da sala di fine anni 
 
 ## Com'è fatto
 
-JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto funziona con i soli file di questa cartella: niente CDN né richieste esterne.
+JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto funziona con i soli file di questa cartella: niente CDN né richieste esterne. Unica eccezione: le gare con gli amici, che si collegano al server solo quando si apre una stanza.
 
 - `js/data.js`: regolazioni di auto, fondi, difficoltà, avversari e circuito. Per il bilanciamento si parte da qui.
 - `js/physics.js`: fisica a due assi, passo fisso di 1/60 s. `js/track.js`: circuito.
@@ -13,6 +13,14 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 - `js/scene.js`, `props.js`, `plants.js`, `textures.js`, `car-model.js`, `car-view.js`, `gfx.js`: grafica, tutta generata dal codice.
 - `js/synth.js` (suoni), `js/music.js` (musica), `js/audio.js` (mix): audio, tutto generato dal codice.
 - `js/replay.js`, `tv.js`, `tv-ui.js`: replay.
+- `js/lobby.js` (stanza), `js/net.js` (collegamento e orologio comune), `js/sync.js` (stato delle auto in rete), `server/` (server Node): gare con gli amici.
+
+## Gare con gli amici
+
+- Ogni giocatore calcola solo la propria auto e ne manda stato e comandi 20 volte al secondo. Gli altri la fanno proseguire con la stessa fisica fino al presente e correggono lo scarto (`unpack` in `js/sync.js`).
+- Il server decide avversari CPU, casse, potenziamenti e orologio, e usa gli stessi `race.js`, `physics.js`, `bot.js`, `track.js` e `data.js` del gioco: questi file non devono toccare il DOM. Se cambiano, va aggiornato anche il server, altrimenti le auto si vedono fuori posto.
+- In rete la guida è sempre "moderna", uguale per tutti, e la gara non va in pausa. Chi esce lascia l'auto alla CPU.
+- Indirizzo del server: `HOME` in `js/net.js`. In locale si usa quello avviato sullo stesso computer.
 
 ## Regole
 
@@ -25,6 +33,7 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 
 - Gioco: `python3 -m http.server 8080`, poi http://localhost:8080
 - Fisica e bilanciamento: `node simulazione.mjs 5 x` simula gare intere.
+- Gare con gli amici: `cd server && npm install && npm start`, poi due finestre su http://localhost:8080. `npm run prova` corre da solo una gara in rete con ritardi simulati e controlla che i due schermi coincidano.
 - Sintassi: `node --check js/<file>.js`
 
-Lavora su un branch e proponi le modifiche con una pull request. Unire in `main` non aggiorna https://forge-rally.netlify.app: il sito si carica a parte.
+Lavora su un branch e proponi le modifiche con una pull request. Unire in `main` non aggiorna i siti: https://forge-rally.netlify.app si carica a parte, https://www.aessedigitalstudio.it/servizi/giochi/forge-rally/ e il server delle gare con `tools/deploy.sh`. Se il gioco va su un altro indirizzo, aggiungilo a `SITES` in `server/server.mjs`.

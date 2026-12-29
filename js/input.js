@@ -3,6 +3,7 @@ export function createInput(onAction, touch) {
   const down = new Set(), prev = {};
   const act = { KeyR: 'reset', Escape: 'pause', KeyM: 'mute', KeyE: 'item', KeyF: 'item', KeyT: 'tune', Enter: 'enter' };
   addEventListener('keydown', e => {
+    if (e.target.matches?.('input[type=text]')) return; // si sta scrivendo il nome o il codice della stanza
     if (e.target.closest?.('button') && /Enter|Space/.test(e.code)) return; // un pulsante selezionato usa questi tasti per sé
     if (e.target.closest?.('input') && /Arrow/.test(e.code)) return;
     if (/^Arrow|Space/.test(e.code)) e.preventDefault();

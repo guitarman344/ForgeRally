@@ -1,0 +1,18 @@
+# Forge Rally su Aruba (Apache), cartella /servizi/giochi/forge-rally/
+# I moduli non hanno la versione nell'indirizzo: il browser li ricontrolla a ogni visita (304 se uguali), così dopo un deploy non si mescolano file vecchi e nuovi.
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_mime.c>
+ AddType text/javascript .js
+ AddType font/woff2 .woff2
+</IfModule>
+<IfModule mod_deflate.c>
+ AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript
+</IfModule>
+<IfModule mod_headers.c>
+ # La regola generale del sito vieta l'audio "data:", che js/audio.js usa per sbloccare il suono su iPhone. Qui vale questa, limitata a ciò che serve al gioco.
+ Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' wss://adelrosso.ns0.it; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+ <FilesMatch "\.(html|js|css)$">
+  Header set Cache-Control "no-cache"
+ </FilesMatch>
+</IfModule>

@@ -17,6 +17,7 @@ import { createHud } from './hud.js';
 import { createAudio } from './audio.js';
 import { createInput } from './input.js';
 import { createTouch } from './touch.js';
+import { createLobby } from './lobby.js';
 
 document.documentElement.classList.toggle('sito', location.hostname.endsWith('.netlify.app'));
 const $ = id => document.getElementById(id), KEY = 'gran-traverso-1' /* nome vecchio: cambiarlo cancellerebbe i record */, TRACK_ID = 'prova-2';
@@ -55,27 +56,35 @@ function boot() {
   // freccia 3D che annuncia le curve: gialla se media, rossa se stretta
   const arrow = new THREE.Group(); { const p = new THREE.Shape(), a0 = Math.PI * .98, a1 = Math.PI * .3; p.absarc(0, 0, 1.16, a0, a1, true); p.lineTo(Math.cos(a1) * 1.5, Math.sin(a1) * 1.5); p.lineTo(Math.cos(a1 - .62) * 1.02, Math.sin(a1 - .62) * 1.02); p.lineTo(Math.cos(a1) * .42, Math.sin(a1) * .42); p.lineTo(Math.cos(a1) * .74, Math.sin(a1) * .74); p.absarc(0, 0, .74, a1, a0, false); p.closePath();
     const g = new THREE.ExtrudeGeometry(p, { depth: .22, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 1, curveSegments: 14 }).translate(0, -.55, -.11), o = { depthTest: true, fog: false, transparent: true }; arrow.add(new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ color: 0xffc21f, emissive: 0x553300, ...o }), new THREE.MeshStandardMaterial({ color: 0xb06a10, ...o })])); arrow.children[0].renderOrder = 9; arrow.visible = false; cam.add(arrow); }
-  let state = 'title', race = null, cars = [], car = null, mine = null, free = false, count = 0, msg = '', msgT = 0, arrowT = 0, wrong = 0, shake = 0, endT = 0, camH = 0, camReady = false;
+  let state = 'title', race = null, cars = [], car = null, mine = null, free = false, count = 0, msg = '', msgT = 0, arrowT = 0, wrong = 0, shake = 0, endT = 0, camH = 0, camReady = false, online = null; // online: { net, at } durante una gara con gli amici
   const camPos = new THREE.Vector3(), look = new THREE.Vector3(), me = () => race.me;
   const show = (id, on) => { $(id).hidden = !on; }, fmt = hud.fmt, say = (t, sec = 1.2) => { msg = t; msgT = sec; };
   const isPreset = () => Object.keys(TUNINGS).find(p => SLIDERS.every(([k]) => Math.abs(TUNINGS[p][k] - tune[k]) < .005)) || 'libera';
-  const bestKey = () => isPreset() + (saved.car === 'mulo' ? '' : '-' + saved.car);
+  const rules = () => online ? TUNINGS.moderna : tune; // con gli amici la guida è uguale per tutti
+  const bestKey = () => (online ? 'moderna' : isPreset()) + (saved.car === 'mulo' ? '' : '-' + saved.car);
 
   function load(options) { race = createRace(track, { car: saved.car, difficulty: saved.level, ...options }); cars = views.build(race); car = race.me.c; mine = cars.at(-1); props.bind(race); camReady = false; shake = 0; audio.cast(race.racers.map(r => r.car)); }
-  function attract() { load({ laps: 999, difficulty: 'normale' }); race.auto = race.started = true; state = 'title'; audio.quiet(); audio.mood('menu'); msgT = 0; for (const id of ['pause', 'results', 'tuneBtn', 'tune', 'touch', 'pauseBtn']) show(id, false); show('title', true); }
-  function start(isFree = free) {
-    free = isFree; load({ free }); rec.start(race); count = 3.2; state = 'count'; endT = 0; msgT = 0; for (const id of ['title', 'pause', 'results', 'help']) show(id, false); for (const id of ['tuneBtn', 'touch', 'pauseBtn']) show(id, true); resize(); audio.start(); audio.mood('gara'); input.clear(); document.activeElement?.blur?.();
+  const setOnline = to => { online = to; document.documentElement.classList.toggle('online', !!to); $('again').textContent = to ? 'Stanza' : 'Ancora'; $('pause').firstElementChild.textContent = to ? 'La gara continua' : 'Pausa'; };
+  function attract() { setOnline(null); load({ laps: 999, difficulty: 'normale' }); race.auto = race.started = true; state = 'title'; audio.quiet(); audio.mood('menu'); msgT = 0; for (const id of ['pause', 'results', 'tuneBtn', 'tune', 'touch', 'pauseBtn']) show(id, false); show('title', true); }
+  function start(isFree = free, m = null) { // m: messaggio di via del server, solo nelle gare con gli amici
+    if (R) { R = null; cam.near = .3; tv.show(false); } if (!m) lobby.close(); setOnline(m && { net: lobby.net, at: m.at });
+    free = isFree; load(m ? { grid: lobby.net.grid(m), difficulty: m.level, laps: m.laps } : { free }); race.remote = !!m; pendingUse = false; rec.start(race); count = 3.2; state = 'count'; endT = 0; msgT = 0; for (const id of ['title', 'pause', 'results', 'help', 'tune']) show(id, false); document.documentElement.classList.remove('paused'); for (const id of ['tuneBtn', 'touch', 'pauseBtn']) show(id, true); resize(); audio.start(); audio.mood('gara'); input.clear(); document.activeElement?.blur?.();
   }
   const muted = () => { const on = audio.toggle(); setTimeout(syncSound, 250); return on; }, syncSound = () => { $('sound').textContent = 'Audio: ' + audio.state; };
-  const pause = on => { if (on ? state !== 'drive' && state !== 'count' : state !== 'pause') return; if (on) { pause.from = state; state = 'pause'; } else { state = pause.from; audio.start(); input.clear(); } audio.mood(on ? 'pausa' : 'gara'); show('pause', on); show('touch', !on); document.documentElement.classList.toggle('paused', on); if (!on) show('tune', false); if (on) { show('replay2', rec.ready); syncSound(); audio.quiet(); $('resume').focus(); } else document.activeElement?.blur?.(); };
+  const again = () => { if (!online) return start(); attract(); lobby.back(); }, quit = () => { lobby.close(); attract(); };
+  const paused = () => online ? !$('pause').hidden : state === 'pause';
+  const pause = on => {
+    if (online) { if (on === paused() || (on && state !== 'drive' && state !== 'count')) return; show('pause', on); show('touch', !on); if (!on) show('tune', false); document.documentElement.classList.toggle('paused', on); input.clear(); if (on) { syncSound(); $('resume').focus(); } else document.activeElement?.blur?.(); return; } // con gli amici la gara non si ferma: si apre solo il menu
+    if (on ? state !== 'drive' && state !== 'count' : state !== 'pause') return; if (on) { pause.from = state; state = 'pause'; } else { state = pause.from; audio.start(); input.clear(); } audio.mood(on ? 'pausa' : 'gara'); show('pause', on); show('touch', !on); document.documentElement.classList.toggle('paused', on); if (!on) show('tune', false); if (on) { show('replay2', rec.ready); syncSound(); audio.quiet(); $('resume').focus(); } else document.activeElement?.blur?.();
+  };
   const toggleTune = () => { if (state === 'title') return; const h = $('tune').hidden = !$('tune').hidden; $('tuneBtn').setAttribute('aria-expanded', String(!h)); };
   const act = a => {
     if (state === 'replay') { if (a === 'pause' || a === 'padstart') closeReplay(); else if (a === 'mute') muted(); return; }
-    const menu = state === 'title' && $('help').hidden, over = !$('results').hidden;
-    if (a === 'blur') pause(true); else if (a === 'mute') { const on = muted(); say(on ? 'Audio attivo' : 'Audio spento', .8); }
-    else if (a === 'pause') { if (!$('help').hidden) show('help', false); else if (over) attract(); else pause(state !== 'pause'); }
-    else if (a === 'tune') toggleTune(); else if (a === 'enter' || a === 'padstart') { if (menu) start(false); else if (over) start(); else if (a === 'padstart') pause(false); }
-    else if (a === 'reset') { if (over) start(); else if (state === 'drive') { race.reset(); mine.old = null; camReady = false; } }
+    const menu = state === 'title' && $('help').hidden && !lobby.shown, over = !$('results').hidden;
+    if (a === 'blur') { if (!online) pause(true); } else if (a === 'mute') { const on = muted(); say(on ? 'Audio attivo' : 'Audio spento', .8); }
+    else if (a === 'pause') { if (!$('help').hidden) show('help', false); else if (lobby.shown) lobby.close(); else if (over) quit(); else pause(!paused()); }
+    else if (a === 'tune') toggleTune(); else if (a === 'enter' || a === 'padstart') { if (menu) start(false); else if (over) again(); else if (a === 'padstart') pause(false); }
+    else if (a === 'reset') { if (over) again(); else if (state === 'drive') { race.reset(); mine.old = null; camReady = false; } }
     else if (a === 'item' && state === 'drive') { if (car.item) { pendingUse = true; } else if (!free) audio.denied(); }
   };
   // da dove si ascolta: la telecamera. heard: quanto si sente un punto, side: da che lato
@@ -83,7 +92,7 @@ function boot() {
   const heard = o => clamp(1.25 - Math.hypot(o.x - cam.position.x, o.z - cam.position.z) / 45, 0, 1), side = o => { const e = cam.matrixWorld.elements, x = o.x - cam.position.x, z = o.z - cam.position.z; return (x * e[0] + z * e[2]) / (Math.hypot(x, z) + 4) * .8; };
   const touch = createTouch(act), input = createInput(act, touch);
   let pendingUse = false;
-  $('go').onclick = () => start(false); $('free').onclick = () => start(true); for (const id of ['restart', 'again']) $(id).onclick = () => start(); for (const id of ['menuBtn', 'menuBtn2']) $(id).onclick = attract; $('resume').onclick = () => pause(false); $('pauseBtn').onclick = () => pause(true); $('sound').onclick = muted;
+  $('go').onclick = () => start(false); $('free').onclick = () => start(true); for (const id of ['restart', 'again']) $(id).onclick = again; for (const id of ['menuBtn', 'menuBtn2']) $(id).onclick = quit; $('resume').onclick = () => pause(false); $('pauseBtn').onclick = () => pause(true); $('sound').onclick = muted;
   const syncMusic = () => { for (const id of ['music1', 'music2']) $(id).textContent = 'Musica: ' + (saved.music === false ? 'no' : 'sì'); }; for (const id of ['music1', 'music2']) $(id).onclick = () => { saved.music = saved.music === false; store(); audio.setMusic(saved.music); syncMusic(); }; audio.setMusic(saved.music !== false); syncMusic();
   audio.setRoute(saved.route || 'diretta'); $('mute').onclick = () => { $('earMsg').textContent = ''; show('ears', true); }; $('earsClose').onclick = () => show('ears', false);
   document.querySelectorAll('#ears [data-t]').forEach(b => b.onclick = () => audio.test(+b.dataset.t));
@@ -94,7 +103,11 @@ function boot() {
   $('cars').innerHTML = Object.entries(CARS).map(([k, c]) => `<button data-c="${k}"><b>${c.name}</b><span>${c.drive}</span><em>${c.note}</em>${STATS.map((s, i) => `<i class="stat"><u>${s}</u><s style="--v:${c.stats[i] / 5}" role="img" aria-label="${c.stats[i]} su 5"></s></i>`).join('')}</button>`).join('');
   $('levels').innerHTML = Object.entries(DIFFICULTY).map(([k, d]) => `<button data-d="${k}">${d.name}</button>`).join('');
   const syncMenu = () => { document.querySelectorAll('#cars button, #levels button').forEach(b => { const on = b.dataset.c === saved.car || b.dataset.d === saved.level; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
-  document.querySelectorAll('#cars button').forEach(b => b.onclick = () => { saved.car = b.dataset.c; store(); syncMenu(); race.me.car = saved.car; car.spec = CARS[saved.car]; mine.remodel(); });
+  const pickCar = k => { saved.car = k; store(); syncMenu(); race.me.car = k; car.spec = CARS[k]; mine.remodel(); };
+  document.querySelectorAll('#cars button').forEach(b => b.onclick = () => pickCar(b.dataset.c));
+  // gare con gli amici: la stanza sta sopra il menu, il via arriva dal server
+  const lobby = createLobby($, saved, store, { via: m => start(false, m), car: pickCar, lost: () => { if (online) attract(); lobby.open(); } });
+  $('multi').onclick = () => lobby.open(); $('lobbyClose').onclick = () => { lobby.close(); $('multi').focus(); };
   document.querySelectorAll('#levels button').forEach(b => b.onclick = () => { saved.level = b.dataset.d; store(); syncMenu(); }); syncMenu();
   for (const [k, d] of Object.entries(ITEMS)) { const li = document.createElement('li'), c = document.createElement('canvas'), p = document.createElement('p'), b = document.createElement('b'); c.width = c.height = 96; drawIcon(c.getContext('2d'), k, 48, 48, 88); b.textContent = d.name; p.append(b, d.text); li.append(c, p); $('items').append(li); }
 
@@ -112,7 +125,7 @@ function boot() {
   }
   function closeReplay() {
     if (!R || R.closing) return; R.closing = true; audio.quiet(); tv.wipe(() => {
-      const b = R; R = null; race = b.race; car = b.car; cars = views.build(race); mine = cars.at(-1); props.bind(race); state = b.from; cam.near = .3; camReady = false; accT = 0; tv.show(false); input.clear();
+      if (!R) return; const b = R; R = null; race = b.race; car = b.car; cars = views.build(race); mine = cars.at(-1); props.bind(race); state = b.from; cam.near = .3; camReady = false; accT = 0; tv.show(false); input.clear();
       if (state === 'pause') { show('pause', true); show('tuneBtn', true); document.documentElement.classList.add('paused'); draw(0, 1); audio.quiet(); audio.mood('pausa'); $('replay2').focus(); } else { audio.mood('menu'); show('results', true); $('replay1').focus(); }
     });
   }
@@ -175,17 +188,18 @@ function boot() {
   // sul telefono non si frena quasi mai: prima delle curve l'auto alleggerisce il gas e frena da sola quanto basta
   function helped(i) {
     if (!touch.on || saved.autoBrake === false || state !== 'drive' || i.hand || i.gas === 0) return i;
-    const limit = cornerLimit(car, track, tune, .98), v = car.speed; return v > limit + 2.5 ? { ...i, gas: 0, brake: .75, boost: false } : v > limit ? { ...i, gas: .2, boost: false } : i;
+    const limit = cornerLimit(car, track, rules(), .98), v = car.speed; return v > limit + 2.5 ? { ...i, gas: 0, brake: .75, boost: false } : v > limit ? { ...i, gas: .2, boost: false } : i;
   }
   function tick() { // un passo fisso di 1/60 s
-    const title = state === 'title', i = helped(window.__in || input.read()); for (const v of cars) v.save();
+    const title = state === 'title', i = online && paused() ? { raw: 0, gas: 0, brake: 0 } : helped(window.__in || input.read()); for (const v of cars) v.save();
     if (state === 'count') {
-      const a = Math.ceil(count); count -= DT; const b = Math.ceil(count); if (b !== a && b > 0 && b <= 3) { say(String(b), .9); audio.count(false); } car.throttle = i.gas;
+      const a = Math.ceil(count); count = online ? online.at - online.net.now() : count - DT; const b = Math.ceil(count); if (b !== a && b > 0 && b <= 3) { say(String(b), .9); audio.count(false); } car.throttle = i.gas;
       if (count > 0) return; state = 'drive'; race.started = true; say('Via!', .8); audio.count(true);
     }
     race.events.length = 0; // quelli del passo prima sono già stati mostrati: senza questa riga un potenziamento si ripeteva all'infinito
-    if (pendingUse) { pendingUse = false; if (state === 'drive') race.use(); } const used = [...race.events];
-    race.step(i.gas + i.brake === 0 && car.speed < .5 ? { ...i, brake: 1 } : i, tune); race.events.unshift(...used); if (state === 'drive' || (state === 'finish' && endT < 3.4)) rec.step();
+    if (online) online.net.pull(race, online.at, track, rules());
+    if (pendingUse) { pendingUse = false; if (state === 'drive') online ? online.net.send({ t: 'usa' }) : race.use(); } const used = [...race.events];
+    race.step(i.gas + i.brake === 0 && car.speed < .5 ? { ...i, brake: 1 } : i, rules()); race.events.unshift(...used); if (online) online.net.push(race); if (state === 'drive' || (state === 'finish' && endT < 3.4)) rec.step();
     const dist = o => Math.hypot(o.x - car.x, o.z - car.z);
     cars.forEach(v => v.fx(dist(v.r.c) < 75));
     for (const e of race.events) {
@@ -240,7 +254,8 @@ function boot() {
   });
   // appiglio per le prove automatiche: permette di avanzare il gioco un passo alla volta (vedi anche window.__in)
   window.__gt = { audio, rec, director, openReplay, closeReplay, frame: dt => { tickGfx(dt); replayFrame(dt); }, get R() { return R; }, use: () => act('item'), get car() { return car; }, get race() { return race; }, track, tune, cam, look(x, y, z) { cam.position.set(car.x + x, car.y + y, car.z + z); cam.lookAt(car.x, car.y + .6, car.z); paint(); }, tick, draw: () => { dust.update(DT); tickGfx(DT); draw(DT, 1); }, info: () => ({ state, pos: race.me.pos, lap: race.me.lap, time: race.time, best: saved.best, ...stats }) };
-  for (const id of ['go', 'free']) $(id).disabled = false; $('go').textContent = 'Gara';
+  for (const id of ['go', 'free', 'multi']) $(id).disabled = false; $('go').textContent = 'Gara';
+  const invite = new URLSearchParams(location.search).get('stanza'); if (invite) { history.replaceState(null, '', location.pathname); lobby.open(invite.slice(0, 4).toUpperCase()); } // aperto da un link d'invito
 }
 // i caratteri servono prima di dipingere livrea e cartelli
 try { await Promise.race([Promise.all([document.fonts.load('40px "Racing Sans One"'), document.fonts.load('700 20px Orbitron')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}); await new Promise(r => setTimeout(r, 30)); boot(); } catch (e) { console.error(e); $('fail').textContent = 'Il gioco non parte: serve un browser con WebGL 2 attivo.'; $('go').textContent = 'Non disponibile'; }
