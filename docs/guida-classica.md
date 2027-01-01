@@ -44,8 +44,26 @@ Aggiunti dopo, guardando come si comporta il programma originale. Direzione e pr
 - `tuck`: togliendo gas le ruote sterzano fino a 1,4 volte (nell'originale 1,6). Più di così sul telefono, dove l'auto frena da sola, si esce di traverso.
 - `counter`: controsterzando lo sterzo cresce fino a 2,5 volte, quanto più l'auto è di traverso; `most` limita l'angolo delle ruote.
 - `gravity`: vale solo per questa guida e allunga i salti. La scala metrica dell'originale non è certa: con 375 unità per metro la gravità è 17,1 m/s², con la scala delle velocità circa 14,7. Qui 14,7 per 1,25.
-- `surf.neve.grip`: 0,58. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%: qui di meno, per sentirla.
+- `surf.neve.grip`: 0,54. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%: qui di meno, per sentirla.
 - `loose`, `calm`, `spin`, `lock`, `key`: con i valori ricavati dai filmati l'auto sembrava sui binari. Un colpo di freccia di 0,25 s a 100 km/h dava 6° di traverso e un attimo dopo era dritta. Ora la coda cede mentre si sterza nella curva e riprende presa quando si lascia, le ruote sterzano di più e i tasti rispondono prima: 11°, 26° tenendo la freccia 0,6 s, e il rientro dura circa il doppio. Il traverso è un po' oltre i filmati: è una scelta di guida, non una misura.
+
+### Secondo giro (29/12/2026)
+
+Confrontando la guida con una ricostruzione semplificata dell'originale (stesse manovre, non il gioco avviato), la differenza più grande era l'alta velocità: nell'originale lo sterzo delle ruote si divide per 2 da fermi e per 6 alla massima, quindi forte si scivola meno. Qui succedeva il contrario. Freccia tenuta 0,6 s su asfalto, gradi di traverso:
+
+| Velocità | Originale (ricostruito) | Prima | Adesso |
+|---|---|---|---|
+| 60 km/h | 23 | 17 | 17 |
+| 100 km/h | 18 | 26 | 24 |
+| 150 km/h | 15 | 34 | 32 |
+
+- `lock`: da 0,9 a 0,28 invece di 0,6-0,48. I valori ancora più vicini all'originale sono stati provati, ma con i tasti e sul telefono l'auto finiva spesso contro i muri.
+- `free`: controsterzando la coda resta un po' scivolosa e la derapata si spegne in modo graduale, non di colpo.
+- `slide`, `loose`, `press`, `calm`, `key`: ritoccati insieme, perché l'auto resti pronta e il traverso duri.
+
+### Terzo giro (29/12/2026)
+
+Alla prova di guida scivolava ancora un po' troppo poco. Più scivolata dove l'originale ne ha di più: a bassa e media velocità, sulla neve e dopo aver lasciato lo sterzo. Freccia tenuta 0,6 s su asfalto: 19°, 27° e 36° a 60, 100 e 150 km/h; a 100 km/h il rientro dura 1,5 s invece di 1. Cambiati `tail`, `lock` (da fermi 1,1), `loose`, `calm`, `key`, `most` e la neve.
 
 ## Stimato
 

@@ -8,7 +8,7 @@ import { VERSION } from './sync.js';
 export function createLobby($, saved, store, on) {
   let net = null, room = null; const say = t => { $('lobbyMsg').textContent = t; }, link = () => location.origin + location.pathname + '?stanza=' + room.code;
   const mine = () => room?.players.find(p => p.id === room.you), boss = () => room && room.host === room.you;
-  $('roomCars').innerHTML = Object.entries(CARS).map(([k, c]) => `<button type="button" data-c="${k}">${c.name}</button>`).join(''); $('roomStages').innerHTML = Object.entries(STAGES).map(([k, s]) => `<button type="button" data-s="${k}">${s.name}</button>`).join(''); $('roomLevels').innerHTML = Object.entries(DIFFICULTY).map(([k, d]) => `<button type="button" data-d="${k}">${d.name}</button>`).join('');
+  $('roomCars').innerHTML = Object.entries(CARS).map(([k, c]) => `<button type="button" data-c="${k}">${c.name}</button>`).join(''); $('roomStages').innerHTML = Object.entries(STAGES).filter(([, s]) => !s.solo).map(([k, s]) => `<button type="button" data-s="${k}">${s.name}</button>`).join(''); $('roomLevels').innerHTML = Object.entries(DIFFICULTY).map(([k, d]) => `<button type="button" data-d="${k}">${d.name}</button>`).join('');
 
   function draw() {
     $('join').hidden = !!room; $('room').hidden = !room; $('lobbyClose').textContent = room ? 'Esci dalla stanza' : 'Chiudi'; for (const id of ['create', 'enter']) $(id).disabled = !!net && !room; if (!room) return;
@@ -23,7 +23,7 @@ export function createLobby($, saved, store, on) {
   function enter(code) {
     if (net) return; saved.nick = $('nick').value.trim(); store(); say('Collegamento…');
     const here = net = connect({
-      open: () => here.send({ t: 'ciao', v: VERSION, name: saved.nick, car: saved.car, level: saved.level, stage: saved.stage, code }), no: m => { drop(); say(m.why); },
+      open: () => here.send({ t: 'ciao', v: VERSION, name: saved.nick, car: saved.car, level: saved.level, stage: STAGES[saved.stage]?.solo ? 'stagioni' : saved.stage, code }), no: m => { drop(); say(m.why); },
       room: m => { const first = !room; room = m; if (first) say(''); draw(); on.stage(room.stage); }, via: m => { say(''); show(false); on.via(m); },
       lost: () => { const had = room; drop(); on.lost(!!had); say(had ? 'Collegamento perso: rientra nella stanza con lo stesso codice.' : 'Il server delle gare non risponde. Riprova tra poco.'); if (had) $('code').value = had.code; },
     }); draw();

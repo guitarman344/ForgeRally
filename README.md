@@ -1,12 +1,12 @@
 # Forge Rally
 
-Gioco di rally arcade per browser, da computer e da telefono: 5 circuiti, 5 auto, 3 giri contro 5 avversari, derapate che caricano il turbo, 6 potenziamenti e replay con riprese da TV.
+Gioco di rally arcade per browser, da computer e da telefono: 6 circuiti, 5 auto, 3 giri contro 5 avversari, derapate che caricano il turbo, 6 potenziamenti e replay con riprese da TV.
 
 ![Gara a Mesa Rossa, nel canyon al tramonto](docs/img/mesa-rossa.jpg)
 
 ![Gara al Passo dell'Orso, sulla neve di notte](docs/img/passo-dell-orso.jpg)
 
-- **Circuiti**: Quattro Stagioni, Capo Faro (scogliera e galleria), Bosco Tuono (temporale), Passo dell'Orso (neve, di notte), Mesa Rossa (canyon al tramonto).
+- **Circuiti**: Quattro Stagioni, Capo Faro (scogliera e galleria), Bosco Tuono (temporale), Passo dell'Orso (neve, di notte), Mesa Rossa (canyon al tramonto), Borgo Sasso (campagna, muri a secco e aria di temporale; per ora solo in singolo).
 - **Gara, campionato, a tempo**: il campionato è di cinque gare a punti e si può riprendere più tardi. A tempo si corre contro il fantasma del proprio giro record, con medaglie d'oro, d'argento e di bronzo.
 - **Note delle curve** in alto sullo schermo: il numero va da 1 (stretta) a 6 (in pieno).
 - **Tre guide** (si scelgono nel menu, o con T in gara): *Arcade*, si tiene premuta la derapata e il turbo si carica in tre livelli; *Sala '97*, gas a fondo e lunghi traversi come nei rally da sala del 1997, quattro marce anche manuali ([come è stata ricavata](docs/guida-classica.md)); *Realistica*, più attaccata alla strada, con freno a mano e boost che si carica derapando.
