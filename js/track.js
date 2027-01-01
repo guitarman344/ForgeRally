@@ -36,8 +36,8 @@ export function buildTrack(def) {
   for (const j of leaps) for (const p of S) {
     const d = ((p.s - j.s0) % length + length) % length, e = d - j.up, l = e - j.gap;
     if (d <= j.up) p.y += j.h * (d / j.up) ** 1.7;
-    else if (e < j.gap) { const t = e / j.gap; p.y += j.h * (1 - .12 * t) - (j.pit + j.h) * Math.sin(Math.PI * t) ** .6; }
-    else if (l < j.down) { const t = l / j.down; p.y += j.h * .88 * (.5 + .5 * Math.cos(Math.PI * t)); }
+    else if (e < j.gap) { const t = e / j.gap; p.y += t < .2 ? (j.h + j.pit) * (.5 + .5 * Math.cos(Math.PI * t / .2)) - j.pit : -j.pit * (.5 + .5 * Math.cos(Math.PI * (t - .2) / .8)); } // risale piano: una parete ripida sparerebbe in aria chi atterra corto
+    else if (!j.gap && l < j.down) { const t = l / j.down; p.y += j.h * .88 * (.5 + .5 * Math.cos(Math.PI * t)); }
   }
   const ramps = def.ramps.map(r => ({ ...r, s0: r.at * length })), tunnels = (def.tunnels || []).map(t => ({ a: Math.round(t.at * length / step), b: Math.round((t.at * length + t.len) / step) }));
   for (const t of tunnels) for (let i = t.a; i <= t.b; i++) S[i % N].cave = true; // galleria
