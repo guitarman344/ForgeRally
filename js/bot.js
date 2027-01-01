@@ -13,7 +13,7 @@ export function cornerLimit(c, track, tune, pace, K = track.lineK) {
 }
 
 // quanto lontano guarda (metri e secondi), quanto conta il muso rispetto alla direzione di marcia, forza dello sterzo
-export const STYLE = { moderna: [7, .42, .35, 2.6], classica: [12, .45, .5, 4], arcade: [7, .36, 0, 0] }; // l'arcade ricava lo sterzo dalla geometria, qui sotto
+export const STYLE = { moderna: [7, .42, .35, 2.6], classica: [13, .5, .5, 4], arcade: [7, .36, 0, 0] }; // l'arcade ricava lo sterzo dalla geometria, qui sotto
 
 export const newMind = (lane = 0, rand = Math.random) => ({ lane, off: 0, err: 0, next: 6 + rand() * 12, wob: 0, stuck: 0, rand });
 

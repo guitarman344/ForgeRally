@@ -41,16 +41,17 @@ export const ONLINE = TUNINGS.arcade; // con gli amici la guida è uguale per tu
 // Guida classica. I numeri vengono da misure su un arcade dell'epoca (docs/guida-classica.md), riportate alla scala di questo gioco.
 // Velocità e spinte sono in frazioni della velocità massima dell'auto, così valgono per tutte e tre.
 export const CLASSIC = {
-  tail: [.055, .07],         // quanto la coda è più leggera del muso: sempre, e in più col gas
+  tail: [.075, .09],         // quanto la coda è più leggera del muso: sempre, e in più col gas
   grip: 30.5, press: .0005,  // tenuta laterale da fermi (m/s²) e quanto cresce con la velocità al quadrato
   lock: [1.25, .38],        // sterzo massimo delle ruote (radianti), da fermi e alla velocità massima: più si va forte, meno girano
   tuck: .4, counter: 1.5, most: .9, // sterzo in più senza gas, sterzo in più controsterzando di traverso, angolo massimo delle ruote
   gravity: 18.4,             // 14,7 m/s² nel programma originale, alla scala di questo gioco
   slide: .78,                // angolo di deriva a cui le gomme danno il massimo: oltre, tengono sempre uguale
   loose: [1, 1.75],          // lo stesso per la coda, a sterzo rilasciato e a sterzo pieno nella curva: più è alto, più scivola e più tardi torna dritta
-  calm: 2.1, aid: 4, spin: .55, // quanto si smorza la rotazione, quanto in più con l'aiuto, angolo da cui l'aiuto evita il testacoda
+  calm: 1.9, aid: 4, spin: .55, // quanto si smorza la rotazione, quanto in più con l'aiuto, angolo da cui l'aiuto evita il testacoda
   free: .15,                 // quanto la coda resta scivolosa controsterzando: a zero la derapata si spegne di colpo
-  key: 9,                    // rapidità dello sterzo da tastiera (al secondo)
+  heft: 1.5,                 // quanto l'auto è pesante da girare: più è alto, più tardi entra in curva
+  key: 3.5, stick: 5.5, back: 10, // rapidità dello sterzo (corse al secondo): coi tasti, con leva e touch, lasciando o invertendo i tasti
   scrub: .7, lift: .3,      // velocità persa di traverso: cresce col quadrato della velocità, e di più senza gas
   drag: .115, coast: .035, brake: .26, scrape: .5, // aria, freno motore, freni (velocità massime al secondo), attrito sulle pareti
   top: [52, .45],            // le auto si somigliano di più: velocità di riferimento e quota di differenza che resta

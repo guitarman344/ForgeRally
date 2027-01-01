@@ -51,7 +51,7 @@ function classic(c, input, tune, wet, q, top, assist, dt) {
     ax += Math.abs((Yf + Yr) * Math.sin(beta)) * keep * Math.sign(vf);
     if ((stop || !input.gas) && Math.abs(vf) < (stop + loose) * d) { ax = 0; vf = 0; }
     const path = ay / V * Math.sign(vf || 1), hold = c.steer * path > 0 ? Math.min(1, Math.abs(c.steer) * 1.15) : 0; // lo sterzo tiene la rotazione: lasciandolo, il muso si ferma
-    let yaw = (Yf * cw - Yr) * ARM / INERTIA * near + (path * hold - r) * near * (K.calm + K.aid * assist);
+    let yaw = (Yf * cw - Yr) * ARM / (INERTIA * K.heft) * near + (path * hold - r) * near * (K.calm + K.aid * assist);
     const over = Math.abs(beta) - K.spin; if (over > 0) yaw += Math.sign(beta) * Math.min(over, .6) * 18 * assist; // non ci si gira da soli
     r += yaw * d; vf += ax * d; vl += ay * d; ayS += ay / SUB; axS += ax / SUB;
     c.vx = vf * fx + vl * -fz; c.vz = vf * fz + vl * fx; c.h -= r * d; c.x += c.vx * d; c.z += c.vz * d; c.slip = vf > 4 ? beta : 0;
@@ -256,7 +256,7 @@ export function stepCar(c, input, track, tune, dt = DT) {
 
 // Lo sterzo da tastiera sale in modo graduale, così la derapata si può dosare.
 export function smoothSteer(c, raw, analog, dt = DT) {
-  const back = raw === 0 || raw * c.steer < 0, fun = c.box === ARCADE.gears, rate = analog ? (fun ? ARCADE.stick : 14) : back ? (fun ? 11 : 8) : fun ? ARCADE.key : c.box ? CLASSIC.key : 4.6;
+  const back = raw === 0 || raw * c.steer < 0, fun = c.box === ARCADE.gears, sala = c.box === CLASSIC.gears, rate = analog ? (fun ? ARCADE.stick : sala ? CLASSIC.stick : 14) : back ? (fun ? 11 : sala ? CLASSIC.back : 8) : fun ? ARCADE.key : c.box ? CLASSIC.key : 4.6;
   c.steer += clamp(raw - c.steer, -rate * dt, rate * dt);
 }
 
