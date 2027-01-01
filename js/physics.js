@@ -18,7 +18,7 @@ const tyre = (x, fall) => { const m = Math.abs(x); return Math.sign(x) * (m < 1 
 // Più si va forte, più l'auto è schiacciata a terra: così gira anche ad alta velocità. PRESS è per (m/s)².
 const PRESS = .0002, OWN = { classica: CLASSIC, arcade: ARCADE }, old = tune => tune.model === 'classica'; // OWN: guide con una tabella propria
 export const pressOf = tune => OWN[tune.model]?.press ?? PRESS;
-export const gripOf = (surf, tune, spec, wet = 0) => (OWN[tune.model] ? OWN[tune.model].grip * (1 + (OWN[tune.model].surf[surf].grip - 1) * tune.mix) : 28.5 + (SURFACES[surf].grip - 28.5) * tune.mix) * tune.grip * spec.grip * (1 - wet * (1 - SURFACES[surf].wet));
+export const gripOf = (surf, tune, spec, wet = 0) => (OWN[tune.model] ? OWN[tune.model].grip * (1 + (OWN[tune.model].surf[surf].grip - 1) * tune.mix) : 28.5 + (SURFACES[surf].grip - 28.5) * tune.mix) * tune.grip * spec.grip * (1 - wet * (OWN[tune.model]?.rain ?? 1) * (1 - SURFACES[surf].wet));
 
 // Guida classica: lo sterzo gira le ruote, senza seguire la strada. A sterzo pieno le ruote davanti cedono subito e la coda si allarga
 // finché le gomme dietro, che oltre un certo angolo tengono sempre uguale, pareggiano: il traverso si ferma lì e si tiene a gas pieno.
