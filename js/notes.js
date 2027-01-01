@@ -12,7 +12,7 @@ export function buildNotes(track) {
     notes.push({ kind: 'turn', dir, s: a % N * step, end: (i + 1) % N * step, grade: deg > 135 && r < 27 ? 'T' : (GRADES.find(g => r < g[0]) || [0, 6])[1], tight: n > 14 && third(.66) > third(0) * 1.55, open: n > 14 && third(0) > third(.66) * 1.55 });
   }
   const mark = (list, kind) => { for (const b of list) notes.push({ kind, s: b.at * L, end: (b.at * L + 12) % L }); };
-  mark(track.def.ramps, 'salto'); mark(track.def.bumps, 'dosso'); mark(track.def.rocks, 'massi'); mark(track.def.tunnels, 'tunnel');
+  mark(track.def.ramps, 'salto'); mark(track.def.leaps || [], 'salto'); mark(track.def.bumps, 'dosso'); mark(track.def.rocks, 'massi'); mark(track.def.tunnels, 'tunnel');
   notes.sort((p, q) => p.s - q.s);
   return notes;
 }

@@ -19,29 +19,30 @@ function pinnacle() {
 function culms() { const L = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .05 + .018 * i, h = .78 + (i * 7 % 5) * .05; L.push([cyl(.005, .009, h, 0, h / 2, 0, 5).rotateZ(Math.cos(a) * .10).rotateX(Math.sin(a) * .10).translate(Math.cos(a) * r, 0, Math.sin(a) * r), i % 3 ? 0x8aa04a : 0xb3b45c]); } return join(L); }
 function basalt() { const L = []; for (let i = 0; i < 13; i++) { const a = i * 2.4, r = .085 * Math.sqrt(i), h = Math.max(.3, 1 - r * 2.1 - (i * 7 % 5) * .07); L.push([cyl(.088, .088, h + .2, Math.cos(a) * r * 1.7, h / 2 - .1, Math.sin(a) * r * 1.7, 6), [0x5a5557, 0x4a4648, 0x686164][i % 3]]); } return join(L); }
 
-export function scenery({ scene, track, T, S, N, at, info, bankH, lean, safe, strip, L, busy, ZONES, SEA, night, small, env, paint }) {
+export function scenery({ scene, track, T, S, N, at, info, bankH, lean, safe, strip, L, busy, leapAt, ZONES, SEA, night, small, env, paint }) {
   const verge = track.def.verge, step = track.step, wrap = i => ((i % N) + N) % N, zones = new Set(S.map(p => p.zone)), has = z => zones.has(z), cave = (i, r) => { for (let k = -r; k <= r; k++) if (S[wrap(i + k)].cave) return true; return false; };
   const edge = (i, s) => S[i].half + verge + lean[s][i], yaw = (i, s) => Math.atan2(s * S[i].tz, -s * S[i].tx), bend = i => Math.max(...[-8, -4, 0, 4, 8].map(k => Math.abs(S[wrap(i + k)].k)));
   const solid = (g, m, x, y, z, r = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = r; scene.add(o); return o; };
   // fin dove ci si può allargare da un lato prima di incontrare un altro tratto di pista
   const reach = (s, max) => { const R = S.map((p, i) => { for (let d = 4; d <= max; d += 3) { const lat = s * (p.half + verge + d); if (safe(i, lat) !== lat) return max; const [x, , z] = at(i, lat), b = info(x, z).b, g = Math.abs(b - i); if (Math.min(g, N - g) * step > 40) return d - 4; } return max; }), low = R.map((_, i) => { let m = max; for (let k = -8; k <= 8; k++) m = Math.min(m, R[wrap(i + k)]); return m; }); return low.map((_, i) => { let t = 0; for (let k = -6; k <= 6; k++) t += low[wrap(i + k)]; return t / 13; }); };
+  const flat = i => S[wrap(i)].base - S[wrap(i)].y; // l'acqua e la lava non seguono i salti della strada
   const spots = (from, gap, ok) => { const o = []; for (let i = from; i < N - 12; i++) if (ok(i)) { o.push(i); i += gap; } return o; }, jobs = [];
 
   if (has('risaia')) {
     // terrazze allagate a sinistra: acqua ferma che riflette il cielo, arginelli d'erba e file di riso
-    const R = reach(-1, 52), LV = 5, e = (i, k) => { const j = wrap(i), a = lean[-1][j] + 3.5; return a + Math.max(.3, R[j] - a) * k / LV; }, lv = (i, k) => bankH[-1][wrap(i)] + .5 + k * .95;
-    const P = (i, d, y, v, ao = 1) => [safe(i, -(S[wrap(i)].half + verge + d)), y, i * step / 6, v, ao];
+    const R = reach(-1, 52), LV = 5, e = (i, k) => { const j = wrap(i), a = lean[-1][j] + 3.5; return a + Math.max(.3, R[j] - a) * k / LV; }, lv = (i, k) => bankH[-1][wrap(i)] - Math.max(0, flat(i)) + .5 + k * .95;
+    const P = (i, d, y, v, ao = 1) => [safe(i, -(S[wrap(i)].half + verge + d)), y + flat(i), i * step / 6, v, ao];
     for (let k = 0; k < LV; k++) {
       strip(0, N, i => [P(i, e(i, k), lv(i, k), 0), P(i, e(i, k + 1), lv(i, k), 1)], {}, { tint: .1, mat: { color: 0x33463f, roughness: .07, envMap: env, envMapIntensity: 1 }, fx: { wet: 'mare' } });
       strip(0, N, i => { const a = e(i, k), y = lv(i, k); return [P(i, a - .45, y - 1.7, 0, .7), P(i, a - .3, y + .2, .3), P(i, a + .35, y + .2, .45), P(i, a + .6, y - .2, .6, .7)]; }, T.cliff('risaia'), { tint: .3 });
     }
     strip(0, N, i => { const a = e(i, LV), y = lv(i, LV - 1); return [P(i, a - .4, y - .2, 0, .8), P(i, a, y + .3, .2), P(i, a + 1, y + .3, .4), P(i, a + 4, y - 7, 2)]; }, T.cliff('risaia'), { tint: .3 });
-    for (let n = 0; n < (small ? 3200 : 7500); n++) { const i = rnd() * N | 0, k = Math.min(LV - 1, rnd() ** 1.5 * LV | 0), a = e(i, k), b = e(i, k + 1); if (b - a < 2.5) continue; const row = a + .9 + Math.round(rnd() * (b - a - 1.6) / .8) * .8, [x, , z] = at(i, -(S[i].half + verge + row)); if (safe(i, -(S[i].half + verge + row)) !== -(S[i].half + verge + row)) continue; L.grass.push([x, S[i].y + lv(i, k) - .05, z, .42 + rnd() * .25]); }
+    for (let n = 0; n < (small ? 3200 : 7500); n++) { const i = rnd() * N | 0, k = Math.min(LV - 1, rnd() ** 1.5 * LV | 0), a = e(i, k), b = e(i, k + 1); if (b - a < 2.5) continue; const row = a + .9 + Math.round(rnd() * (b - a - 1.6) / .8) * .8, [x, , z] = at(i, -(S[i].half + verge + row)); if (safe(i, -(S[i].half + verge + row)) !== -(S[i].half + verge + row)) continue; L.grass.push([x, S[i].base + lv(i, k) - .05, z, .42 + rnd() * .25]); }
     // picchi lontani, a gruppi
     L.peak = []; const xs = S.map(p => p.x), zs = S.map(p => p.z), x0 = Math.min(...xs) - 175, x1 = Math.max(...xs) + 175, z0 = Math.min(...zs) - 175, z1 = Math.max(...zs) + 175;
     for (let n = 0; n < 900 && L.peak.length < 70; n++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), r = 20 + rnd() * 22, q = info(x, z); if (q.out < r * .62 + 46 || L.peak.some(p => (p[0] - x) ** 2 + (p[2] - z) ** 2 < (r * .7) ** 2)) continue; L.peak.push([x, S[q.b].y - 8, z, r * (1.6 + rnd() * 2.1), r * 1.25]); }
     // portali rossi sulla strada e fili di lanterne fra i pali
-    const gates = spots(20, 170, i => bend(i) < .006 && !cave(i, 8)).slice(0, 4), strings = spots(34, 24, i => bend(i) < .010 && !cave(i, 6) && !gates.some(g => Math.abs(g - i) < 9)).slice(0, 18); L.lantern = []; L.cord = []; L.mast = [];
+    const gates = spots(20, 170, i => bend(i) < .006 && !cave(i, 8) && !leapAt(i)).slice(0, 4), strings = spots(34, 24, i => bend(i) < .010 && !cave(i, 6) && !leapAt(i) && !gates.some(g => Math.abs(g - i) < 9)).slice(0, 18); L.lantern = []; L.cord = []; L.mast = [];
     for (const i of gates) for (const s of [-1, 1]) { const [x, , z] = at(i, s * (S[i].half + verge + .5)); busy.push([x, z, 3]); }
     for (const i of strings) { const w = S[i].half + verge + .25, h = 6.6; for (const s of [-1, 1]) { const [x, y, z] = at(i, s * w, -.4); L.mast.push([x, y, z, h + .5]); } for (let k = 0; k < 9; k++) { const t = (k + .5) / 9 * 2 - 1, [x, y, z] = at(i, t * w, h - 1.15 * (1 - t * t)); L.lantern.push([x, y - .42, z, .3]); L.cord.push([x, y, z, w * 2 / 9 * 1.04, Math.atan(2.3 * t / w), Math.atan2(S[i].tz * -1, S[i].tx) + Math.PI / 2]); } }
     jobs.push(inst => {
@@ -60,7 +61,7 @@ export function scenery({ scene, track, T, S, N, at, info, bankH, lean, safe, st
 
   if (has('vulcano')) {
     // fiume di lava a sinistra, sotto un parapetto nero: scende insieme alla strada
-    const R = reach(-1, 38); strip(0, N, i => { const j = wrap(i), w = S[j].half + verge; return [1.2, .25 * R[j] + 1, .5 * R[j] + 1, .75 * R[j] + 1, R[j] + 1.5].map((d, k) => [safe(i, -(w + d)), -1, k / 4, i * step / 8]); }, {}, { tint: 0, mat: { color: 0x120c0a, roughness: .9 }, fx: { lava: true } });
+    const R = reach(-1, 38); strip(0, N, i => { const j = wrap(i), w = S[j].half + verge; return [1.2, .25 * R[j] + 1, .5 * R[j] + 1, .75 * R[j] + 1, R[j] + 1.5].map((d, k) => [safe(i, -(w + d)), flat(i) - 1, k / 4, i * step / 8]); }, {}, { tint: 0, mat: { color: 0x120c0a, roughness: .9 }, fx: { lava: true } });
     for (let a = 0; a < N; a++) { if (bankH[-1][a] > -.4 || S[a].cave) continue; let b = a; while (b < N && bankH[-1][wrap(b)] <= -.4 && !S[wrap(b)].cave) b++; if (b - a > 4) strip(a, b, i => { const w = S[wrap(i)].half + verge, h = .55 * Math.min(1, (i - a) / 3 + .1, (b - i) / 3 + .1), u = i * step / 4; return [[-(w - .1), -.2, u, 0, .7], [-w, h, u, .3], [-(w + .55), h, u, .45], [-(w + .6), -1.8, u, .8]]; }, T.stone, { tint: .2, mat: { color: 0x8a7a76 } }); a = b; }
     jobs.push(inst => {
       inst(basalt(), std({ vertexColors: true, roughness: .8 }, { macro: .4 }), L.basalt, { size: s => new V3(s * .8, s, s * .8), far: 420 }); inst(limbs(), std({ color: 0x6a5f5c, vertexColors: true, roughness: 1 }), L.burnt, { far: 330 });
@@ -73,12 +74,35 @@ export function scenery({ scene, track, T, S, N, at, info, bankH, lean, safe, st
     });
   }
 
+  if (has('gola')) {
+    // strapiombo a sinistra: parete che cade sotto il ciglio, fiume verde sul fondo e l'altra sponda a gradoni
+    const R = reach(-1, 84), DEEP = 11, hash = (a, k) => { const q = Math.sin(a * 127.1 + k * 311.7) * 43758.5453; return q - Math.floor(q); }, noise = (x, k) => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f); return hash(i, k) * (1 - t) + hash(i + 1, k) * t; };
+    const rim = i => { const j = wrap(i); return bankH[-1][j] < 0 ? 1 : Math.min(R[j] * .3, lean[-1][j] + 8); }, lat = (i, d) => safe(i, -(S[wrap(i)].half + verge + d)), u = i => i * step / 17, T1 = T.cliff('gola'), open = i => Math.min(1, R[wrap(i)] / 60), n0 = (i, k, a) => (noise(i * step / 9, k) - .5) * a;
+    strip(0, N, i => { const r = rim(i), h = Math.max(-2, bankH[-1][wrap(i)] - 1.5), D = DEEP * open(i); return [[0, h], [1.5, -D * .2], [2, -D * .38], [3.6, -D * .42], [4.2, -D * .7], [6, -D * .75], [6.6, -D - 2]].map(([d, y], k) => [lat(i, r + d + (k ? n0(i, k, 1.5) : 0)), y + flat(i), u(i), y / 17, k ? .9 : 1]); }, T1, { tint: .25, fx: { macro: .4 } });
+    strip(0, N, i => { const a = rim(i) + 4, b = R[wrap(i)] * .76; return [[a, 0], [(a + b) / 2, .5], [b + 1, 1]].map(([d, v]) => [lat(i, d), -DEEP * open(i) + flat(i), i * step / 8, v]); }, {}, { tint: .1, mat: { color: 0x1f5a4e, roughness: .08, envMap: env, envMapIntensity: .9 }, fx: { wet: 'mare' } });
+    strip(0, N, i => { const r = R[wrap(i)], D = DEEP * open(i), top = 12 + 9 * noise(i * step / 46, 3) + 3 * noise(i * step / 13, 5), face = [[.70, 0], [.73, .10], [.755, .13], [.77, .36], [.80, .40], [.815, .62], [.855, .66], [.87, .93], [.90, 1], [1, .97], [1.1, .6]]; return face.map(([f, y], k) => { const h = -D - 1 + (top + D + 1) * y; return [lat(i, r * f + n0(i, k + 11, 2.4)), h + n0(i, k + 31, 1) + flat(i), u(i), h / 17, k < 2 ? .7 : 1]; }); }, T1, { tint: .3, fx: { macro: .45 } });
+    // parapetto di sassi dove la strada dà sul vuoto
+    for (let a = 0; a < N; a++) { if (bankH[-1][a] > -.4 || S[a].cave) continue; let b = a; while (b < N && bankH[-1][wrap(b)] <= -.4 && !S[wrap(b)].cave) b++; if (b - a > 4) strip(a, b, i => { const w = S[wrap(i)].half + verge, h = .32 * Math.min(1, (i - a) / 3 + .1, (b - i) / 3 + .1), v = i * step / 4; return [[-(w - .1), -.2, v, 0, .7], [-w, h, v, .3], [-(w + .55), h, v, .45], [-(w + .6), -1.8, v, .8]]; }, T.stone, { tint: .2, mat: { color: 0xf0cda4 } }); a = b; }
+    // archi di roccia sopra la strada: il primo si attraversa in volo
+    const arches = []; for (const j of track.leaps.filter((_, k) => k % 2 === 0)) { const i = wrap(Math.round((j.s0 + j.up + 34) / step)); if (bend(i) < .005) arches.push(i); } for (const i of arches) for (const s of [-1, 1]) { const [x, , z] = at(i, s * (S[i].half + verge + 4)); busy.push([x, z, 6]); }
+    L.butte = []; const xs = S.map(p => p.x), zs = S.map(p => p.z), x0 = Math.min(...xs) - 185, x1 = Math.max(...xs) + 185, z0 = Math.min(...zs) - 185, z1 = Math.max(...zs) + 185;
+    for (let n = 0; n < 900 && L.butte.length < 34; n++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), r = 22 + rnd() * 26, q = info(x, z); if (q.out < r * .8 + (q.s < 0 ? 92 : 34) || L.butte.some(p => (p[0] - x) ** 2 + (p[2] - z) ** 2 < (r * 1.3) ** 2)) continue; L.butte.push([x, S[q.b].base - 4, z, 34 + rnd() * 42, r * 1.5]); }
+    jobs.push(inst => {
+      // torri di roccia a strati, con la cima piatta
+      const g = new THREE.CylinderGeometry(.36, .5, 1, 20, 14).translate(0, .5, 0), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), q = 1 + .13 * Math.sin(a * 3 + 1) + .07 * Math.sin(a * 7 + y * 3) + .035 * Math.sin(a * 13) + .09 * ((y * 4.2 % 1) < .22 ? 1 : 0) + .35 * Math.max(0, .22 - y); p.setXYZ(i, x * q, y, z * q); uv.setXY(i, uv.getX(i) * 7, uv.getY(i) * 3); } g.computeVertexNormals(); inst(g, std({ ...T1, roughness: 1 }, { rough: true, macro: .5 }), L.butte, { size: (h, r) => new V3(r, h, r), vary: .2 });
+      for (const i of arches) { const w = S[i].half + verge + 4.2, N1 = 30, N2 = 14, pos = [], uvs = [], idx = []; for (let a = 0; a <= N1; a++) { const t = a / N1 * 2 - 1, ang = Math.PI * (1.12 * (a / N1) - .06), cx = -Math.cos(ang) * w, cy = Math.sin(ang) * 15.5, r0 = 2.7 + 3.1 * Math.abs(t) ** 2.2 + .5 * Math.sin(a * 1.7); for (let b = 0; b <= N2; b++) { const q = b / N2 * 6.2832, r = r0 * (1 + .16 * Math.sin(q * 2 + a * .6) + .10 * Math.sin(q * 5 + a)), nx = -Math.cos(ang), ny = Math.sin(ang); pos.push(cx + nx * (Math.cos(q) * r * .8 + r0 * .45), cy + ny * (Math.cos(q) * r * .8 + r0 * .45) - 1, Math.sin(q) * r * 1.15); uvs.push(b / N2 * 2, a / N1 * 4); } } for (let a = 0; a < N1; a++) for (let b = 0; b < N2; b++) { const o = a * (N2 + 1) + b; idx.push(o, o + 1, o + N2 + 1, o + 1, o + N2 + 2, o + N2 + 1); }
+        const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); h.setIndex(idx); h.computeVertexNormals(); const m = solid(h, std({ ...T1, roughness: 1, side: THREE.DoubleSide }, { rough: true, macro: .45 }), S[i].x, S[i].base, S[i].z, Math.atan2(S[i].tx, S[i].tz)); m.castShadow = m.receiveShadow = true; }
+      // mongolfiere sopra la gola
+      const silk = [['#d23c22', '#f6ecd6'], ['#f0b41e', '#1e5d86'], ['#2d7f63', '#f6ecd6'], ['#e8721c', '#7a2338'], ['#2a6fb0', '#f5d24a']]; silk.forEach(([a, b], n) => { const i = Math.round(N * (.03 + n * .19)), [x, , z] = at(i, -(S[i].half + verge + 46)), m = paint(256, 64, (g, w, h) => { for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? a : b; g.fillRect(k * 16, 0, 16, h); } g.fillStyle = a; g.fillRect(0, h * .46, w, h * .1); }), y = S[i].base + 44 + n * 7 % 20; const prof = []; for (let k = 0; k <= 16; k++) { const t = k / 16; prof.push(new THREE.Vector2(t < .32 ? 1.1 + t / .32 * 5.2 : 7.4 * Math.sqrt(Math.max(0, 1 - ((t - .56) / .44) ** 2)) * (t < .56 ? .86 + (t - .32) * .58 : 1), t * 17)); } solid(new THREE.LatheGeometry(prof, small ? 16 : 28), std({ map: m, roughness: .55, side: THREE.DoubleSide }), x, y, z, n); solid(join([[box(1.9, 1.4, 1.9, 0, -3.2, 0), 0x7a4f2a], ...[-1, 1].flatMap(s => [-1, 1].map(e => [cyl(.04, .04, 3.2, s * .85, -1.2, e * .85, 4), 0x2a211c]))]), std({ vertexColors: true }), x, y, z, n); });
+    });
+  }
+
   if (has('porto') || has('molo')) {
     const C = [6.06, 2.6, 2.44]; L.box = []; L.lamp = []; L.pool = []; L.pole = [];
-    const quay = i => S[i].zone === 'molo', cranes = spots(26, 44, i => quay(i) && quay(wrap(i + 14)) && bend(i) < .004).slice(0, 4);
+    const quay = i => S[i].zone === 'molo', cranes = spots(26, 44, i => quay(i) && quay(wrap(i + 14)) && bend(i) < .004 && !leapAt(i)).slice(0, 4);
     for (const i of cranes) for (const s of [-1, 1]) for (const d of [-5, 5]) { const [x, , z] = at(i + Math.round(d / step), s * (S[i].half + verge + 1.6)); busy.push([x, z, 2]); }
     // ponti di container sopra la strada, su due pile
-    const over = spots(60, 120, i => S[i].zone === 'porto' && bend(i) < .006 && !track.ramps.some(r => Math.abs(r.s0 - i * step) < 50)).slice(0, 3);
+    const over = spots(60, 120, i => S[i].zone === 'porto' && bend(i) < .006 && !leapAt(i)).slice(0, 3);
     const stack = (i, lat, y0, n, r) => { const [x, , z] = at(i, lat); for (let k = 0; k < n; k++) L.box.push([x, S[i].y + y0 + k * C[1], z, 1, 0, r + (rnd() - .5) * .03]); return [x, z]; };
     for (const i of over) { const w = S[i].half + verge + 2, n = Math.ceil((w * 2 + 3) / C[0]), a = Math.atan2(-S[i].tx, -S[i].tz); for (const s of [-1, 1]) { const q = stack(i, s * (w + 1), .2, 3, a); busy.push([...q, 3.4]); } for (let k = 0; k < n; k++) stack(i, (k - (n - 1) / 2) * C[0], .2 + 3 * C[1], k % 2 ? 1 : 2, a); }
     // file di container lungo la strada, con qualche varco, e una seconda fila più alta dietro

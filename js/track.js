@@ -30,6 +30,15 @@ export function buildTrack(def) {
     const c = b.at * length;
     for (const p of S) { const u = (p.s - c) / b.len; if (Math.abs(u) < 0.5) p.y += b.h * (0.5 + 0.5 * Math.cos(u * 2 * Math.PI)); }
   }
+  // salti a tutta larghezza: rampa che si impenna fino al labbro, poi (con gap) un fosso da scavalcare e la discesa dove si atterra. Chi arriva piano scende nel fosso e risale
+  const leaps = (def.leaps || []).map(j => ({ up: 26, h: 2.6, gap: 0, pit: 0, down: 34, ...j, s0: j.at * length }));
+  for (const p of S) p.base = p.y; // quota del terreno attorno, senza i salti
+  for (const j of leaps) for (const p of S) {
+    const d = ((p.s - j.s0) % length + length) % length, e = d - j.up, l = e - j.gap;
+    if (d <= j.up) p.y += j.h * (d / j.up) ** 1.7;
+    else if (e < j.gap) { const t = e / j.gap; p.y += j.h * (1 - .12 * t) - (j.pit + j.h) * Math.sin(Math.PI * t) ** .6; }
+    else if (l < j.down) { const t = l / j.down; p.y += j.h * .88 * (.5 + .5 * Math.cos(Math.PI * t)); }
+  }
   const ramps = def.ramps.map(r => ({ ...r, s0: r.at * length })), tunnels = (def.tunnels || []).map(t => ({ a: Math.round(t.at * length / step), b: Math.round((t.at * length + t.len) / step) }));
   for (const t of tunnels) for (let i = t.a; i <= t.b; i++) S[i % N].cave = true; // galleria
   S.forEach((p, i) => {
@@ -66,5 +75,5 @@ export function buildTrack(def) {
   for (let n = 0; n < 500; n++) for (let i = 0; i < N; i++) { const a = (i + N - 2) % N, b = (i + 2) % N, d = ((X(a) + X(b)) / 2 - X(i)) * -S[i].tz + ((Z(a) + Z(b)) / 2 - Z(i)) * S[i].tx; line[i] = Math.max(-lim(i), Math.min(lim(i), line[i] + d * .9)); }
   for (let n = 0; n < 6; n++) line = line.map((_, i) => { let s = 0; for (let j = -7; j <= 7; j++) s += line[(i + j + N) % N]; return s / 15; });
   const lineK = line.map((_, i) => { const a = (i + N - 5) % N, b = (i + 5) % N, ax = X(i) - X(a), az = Z(i) - Z(a), bx = X(b) - X(i), bz = Z(b) - Z(i); return 2 * (ax * bz - az * bx) / ((Math.hypot(ax, az) + Math.hypot(bx, bz)) * Math.hypot(ax, az) * Math.hypot(bx, bz) || 1) * 1; });
-  return { def, line, lineK, samples: S, N, step, length, ramps, tunnels, query };
+  return { def, line, lineK, leaps, samples: S, N, step, length, ramps, tunnels, query };
 }

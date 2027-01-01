@@ -103,6 +103,7 @@ export async function makeTextures(renderer, small = false) {
     'macchia/sterrato': r({ base: [196, 172, 132], light: [226, 206, 168], dark: [150, 124, 88], edge: [160, 142, 88], stones: .8 }), 'macchia/asfalto': tar([128, 118, 66], [196, 176, 122], [172, 128, 82]), 'mare/asfalto': tar([170, 154, 112], [214, 198, 156], [198, 164, 112]),
     'risaia/sterrato': r({ base: [172, 134, 84], light: [206, 170, 116], dark: [122, 88, 52], edge: [104, 116, 50], stones: .6 }), 'risaia/fango': r({ base: [112, 82, 52], light: [146, 112, 76], dark: [66, 46, 30], edge: [82, 96, 42], rut: 1.5, wet: 1, stones: .3 }), 'risaia/asfalto': tar([66, 96, 36], [122, 142, 62], [148, 112, 68]),
     'vulcano/sterrato': r({ base: [104, 102, 106], light: [142, 138, 140], dark: [60, 58, 63], edge: [62, 57, 60], stones: .9 }), 'vulcano/asfalto': tar([52, 45, 46], [92, 80, 78], [80, 60, 54]),
+    'gola/sterrato': r({ base: [206, 158, 112], light: [236, 198, 152], dark: [156, 108, 74], edge: [204, 150, 104], stones: .8 }), 'gola/asfalto': tar([176, 122, 84], [226, 176, 128], [196, 128, 86]),
     'porto/asfalto': tar([92, 92, 88], [138, 134, 124], [104, 98, 90]), 'porto/sterrato': r({ base: [136, 128, 116], light: [172, 164, 150], dark: [92, 86, 78], edge: [110, 106, 98], stones: .9 }), 'molo/asfalto': tar([112, 112, 108], [158, 154, 144], [128, 122, 112]),
   });
   const cliffs = lazy({
@@ -110,6 +111,7 @@ export async function makeTextures(renderer, small = false) {
     neve: () => surface(cliff({ hi: [158, 154, 154], mid: [112, 108, 110], lo: [66, 64, 70], crack: [32, 32, 38], strata: .5, vert: 1.3 }), 2.8, S), campagna: () => surface(ground([92, 98, 44], [140, 132, 70], [104, 116, 50]), 1.4, S),
     macchia: () => surface(ground([150, 128, 82], [192, 168, 114], [112, 116, 58], { tuft: .75 }), 1.6, S), mare: () => surface(cliff({ hi: [244, 230, 204], mid: [214, 194, 160], lo: [150, 130, 102], crack: [92, 78, 60], strata: .7, vert: .9 }), 2.6, S),
     risaia: () => surface(ground([92, 104, 42], [134, 142, 62], [84, 118, 40]), 1.5, S), vulcano: () => surface(cliff({ hi: [104, 101, 106], mid: [68, 66, 71], lo: [38, 37, 42], crack: [14, 13, 16], strata: .5, vert: 1.5 }), 2.8, S),
+    gola: () => surface(cliff({ hi: [250, 206, 158], mid: [226, 152, 102], lo: [172, 92, 62], crack: [98, 52, 40], strata: 1.25, vert: .8 }), 2.6, S),
     porto: () => surface(ground([118, 114, 106], [150, 146, 136], [96, 94, 88], { tuft: .4 }), 1.1, S), molo: () => surface(cliff({ hi: [176, 170, 158], mid: [140, 136, 126], lo: [92, 90, 84], crack: [52, 50, 46], strata: 1.1, vert: .2 }), 1.4, S),
   });
   const country = lazy({ wall: () => surface(drywall, 1.5, S), roof: () => surface(tiles, 1.6, S) }); // muri e tetti
