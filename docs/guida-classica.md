@@ -73,6 +73,10 @@ Alla prova di guida la guida piace, ma tiene ancora troppo la strada. Qui si va 
 
 Alla prova di guida l'auto girava troppo e di scatto appena si sterzava. Ora entra in curva con più peso: `heft` aumenta l'inerzia di rotazione, `key` e `stick` rallentano lo sterzo (prima 9 e 14 corse al secondo), `back` lo lascia tornare in fretta, per poter correggere. A 100 km/h su sterrato, freccia premuta: dopo 0,3 s il muso ha girato di 8° invece di 16, dopo 0,5 s di 23° invece di 37; si sterza quindi in anticipo. Tenendo premuto, il traverso arriva quasi alla stessa ampiezza di prima.
 
+### Sesto giro (1/1/2027)
+
+Alla prova di guida girava ancora un po' troppo, quindi si è toccata anche la sterzata tenuta. Tenuta (`grip`) da 30,5 a 26, ruote che sterzano meno (`lock`), auto ancora più pesante da girare (`heft`), touch e leva più lenti (`stick`); la neve è alzata perché resti guidabile. A 100 km/h su sterrato, freccia premuta: dopo un secondo il muso ha girato di 57° invece di 69. Di traverso a gas pieno il Mulo gira a 0,87 rad/s invece di 1,03. Tempi delle medaglie allungati da 0,9 a 3,6 s secondo la pista.
+
 ## Stimato
 
 Non risultano da nessuna fonte, quindi sono scelte: curva delle gomme, spinta marcia per marcia, differenze tra le tre auto, effetto del freno sulla coda, aiuto contro il testacoda, tenuta di fango e bordo. Mancano rispetto all'originale la scelta di gomme e assetto, il passo di 33 calcoli al secondo (qui sono 60) e le quattro sospensioni indipendenti.
