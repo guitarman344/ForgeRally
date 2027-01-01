@@ -11,7 +11,7 @@ export const LOOK = {
 };
 export const STAGES = {
   stagioni: {
-    name: 'Quattro Stagioni', place: 'Un giro, quattro climi', song: 0, verge: 3.5, wet: 0, times: [41, 43.1, 46.8], arcade: [30.5, 33, 37], moderna: [47, 50, 54.5],
+    name: 'Quattro Stagioni', place: 'Un giro, quattro climi', song: 0, verge: 3.5, wet: 0, times: [44.6, 46.7, 50.4], arcade: [30.5, 33, 37], moderna: [47, 50, 54.5],
     points: [
       [0, 0, 0, 18, 'canyon', 'sterrato'], [0, 90, 0, 18], [0, 165, 1, 18], [0, 212, 2, 19], [7, 231, 2, 19], [24, 239, 2, 19],
       [41, 231, 2, 19], [48, 212, 2, 19], [48, 172, 3, 18], [62, 132, 4, 17], [108, 108, 5, 17], [165, 114, 5, 17],
@@ -27,7 +27,7 @@ export const STAGES = {
     ramps: [{ at: 0.058, len: 15, h: 1.8, from: -6, to: 1 }], tunnels: [], look: {},
   },
   costa: {
-    name: 'Capo Faro', place: 'Scogliera e macchia, asfalto', song: 1, verge: 3.2, wet: 0, times: [45.2, 47.7, 51.4], arcade: [33.3, 36, 40], moderna: [45, 48, 52],
+    name: 'Capo Faro', place: 'Scogliera e macchia, asfalto', song: 1, verge: 3.2, wet: 0, times: [49.4, 51.9, 55.6], arcade: [33.3, 36, 40], moderna: [45, 48, 52],
     points: [
       [0, 0, 7, 17, 'mare', 'asfalto'], [0, 80, 7, 17], [14, 160, 8, 17], [10, 240, 10, 16], [-18, 310, 12, 16], [-20, 390, 13, 16], [8, 455, 11, 17], [0, 520, 9, 17], [-50, 560, 9, 17],
       [-110, 545, 11, 16, 'macchia', 'sterrato'], [-130, 485, 14, 16], [-105, 430, 18, 16], [-125, 370, 22, 16], [-185, 350, 25, 16], [-240, 380, 27, 16], [-290, 350, 27, 16], [-300, 285, 25, 16],
@@ -40,7 +40,7 @@ export const STAGES = {
     look: { sun: [.62, .60, .42], sunColor: 0xfff0d2, sunPower: 6.4, hemi: [0xb9dcff, 0xb39a72, 3.1], haze: [.52, .72, .90], hazeSun: [1.1, .95, .72], hazeK: .8, zenith: [.04, .19, .56], horizon: [.50, .75, .95], glowK: .3, clouds: .55, hills: [.50, .50, .40], sat: 1.14 },
   },
   tuono: {
-    name: 'Bosco Tuono', place: 'Foresta sotto il temporale', song: 2, verge: 3.3, wet: 1, times: [49, 51.6, 55.1], arcade: [36.8, 39.8, 44], moderna: [55, 59.5, 66],
+    name: 'Bosco Tuono', place: 'Foresta sotto il temporale', song: 2, verge: 3.3, wet: 1, times: [54.7, 57.3, 60.8], arcade: [36.8, 39.8, 44], moderna: [55, 59.5, 66],
     points: [
       [0, 0, 0, 17, 'bosco', 'sterrato'], [0, 85, 1, 17], [-20, 150, 3, 16], [-75, 175, 5, 16], [-125, 140, 6, 16], [-180, 135, 7, 16, 'bosco', 'fango'], [-215, 185, 9, 17], [-195, 245, 12, 16, 'bosco', 'sterrato'], [-135, 265, 14, 16],
       [-90, 310, 16, 16], [-110, 370, 17, 17], [-175, 385, 16, 17], [-235, 350, 14, 16], [-290, 310, 12, 16, 'bosco', 'fango'], [-345, 330, 11, 17], [-395, 290, 10, 17], [-390, 225, 9, 16, 'bosco', 'sterrato'], [-335, 190, 9, 16],
@@ -52,7 +52,7 @@ export const STAGES = {
     look: { sun: [.42, .80, -.40], sunColor: 0xc6d4e6, sunPower: 1.7, hemi: [0xa9bccf, 0x5b5b46, 3.1], haze: [.30, .36, .41], hazeSun: [.42, .47, .50], hazeK: 2.4, expo: 2.1, sat: .98, zenith: [.10, .13, .17], horizon: [.32, .37, .42], glow: [.42, .46, .50], glowK: .3, clouds: .33, cloudLit: [.42, .47, .53], cloudDark: [.11, .13, .17], hills: [.12, .16, .13], hillsHaze: [.27, .32, .37], disc: 0, rain: 1, storm: true },
   },
   orso: {
-    name: 'Passo dell\'Orso', place: 'Neve e ghiaccio, di notte', song: 0, verge: 3.3, wet: 0, times: [50.1, 52.6, 56.3], arcade: [34.8, 37.8, 42], moderna: [59, 63.5, 70],
+    name: 'Passo dell\'Orso', place: 'Neve e ghiaccio, di notte', song: 0, verge: 3.3, wet: 0, times: [50.3, 52.8, 56.5], arcade: [34.8, 37.8, 42], moderna: [59, 63.5, 70],
     points: [
       [0, 0, 0, 18, 'neve', 'neve'], [0, 90, 1, 18], [10, 170, 4, 17], [60, 225, 8, 17], [130, 215, 12, 17], [165, 155, 15, 17], [225, 130, 18, 17], [285, 165, 21, 17], [300, 235, 24, 17], [260, 295, 26, 17], [190, 300, 27, 17],
       [130, 345, 28, 17], [125, 415, 28, 18], [180, 460, 27, 18], [255, 445, 25, 17, 'neve', 'asfalto'], [320, 400, 22, 17], [375, 340, 19, 17], [385, 260, 16, 17, 'neve', 'neve'], [365, 180, 13, 17],
@@ -64,7 +64,7 @@ export const STAGES = {
     look: { sun: [-.48, .62, .50], sunColor: 0x9fbcff, sunPower: 1.15, hemi: [0x5f7fc0, 0x3c4a68, 1.15], haze: [.035, .055, .105], hazeSun: [.09, .13, .22], hazeK: 1.5, expo: 2.0, sat: 1.05, zenith: [.006, .012, .035], horizon: [.035, .06, .12], glow: [.05, .08, .14], glowK: .5, clouds: .60, cloudLit: [.10, .13, .20], cloudDark: [.02, .03, .05], hills: [.05, .06, .09], hillsHaze: [.03, .05, .10], stars: 1, disc: 5, night: true },
   },
   mesa: {
-    name: 'Mesa Rossa', place: 'Canyon veloce al tramonto', song: 1, verge: 3.6, wet: 0, times: [42.1, 44, 47.3], arcade: [30, 32.5, 36.5], moderna: [44, 47.5, 52],
+    name: 'Mesa Rossa', place: 'Canyon veloce al tramonto', song: 1, verge: 3.6, wet: 0, times: [44.6, 46.5, 49.8], arcade: [30, 32.5, 36.5], moderna: [44, 47.5, 52],
     points: [
       [0, 0, 0, 20, 'canyon', 'sterrato'], [0, 100, 0, 20], [0, 200, 2, 20], [25, 280, 4, 19], [90, 320, 6, 19], [150, 285, 8, 18], [165, 215, 9, 18], [215, 165, 9, 18], [290, 175, 10, 18], [345, 225, 12, 19], [420, 235, 14, 20], [470, 180, 14, 20],
       [465, 100, 12, 19], [410, 50, 10, 18], [330, 60, 8, 18, 'canyon', 'asfalto'], [260, 45, 6, 18], [235, -20, 5, 18], [275, -85, 4, 18, 'canyon', 'sterrato'], [255, -150, 3, 19], [185, -185, 2, 19], [110, -165, 1, 19], [40, -150, 0, 19], [0, -95, 0, 20],
@@ -75,7 +75,7 @@ export const STAGES = {
     look: { sun: [-.70, .245, .42], sunColor: 0xffa35c, sunPower: 7.2, hemi: [0xb8a6d8, 0xa9603c, 2.5], haze: [.66, .44, .42], hazeSun: [1.9, .92, .38], hazeK: 1.15, expo: 1.5, sat: 1.12, zenith: [.10, .15, .40], horizon: [.80, .50, .40], glow: [1.6, .74, .30], glowK: .75, clouds: .50, cloudLit: [1.7, .92, .55], cloudDark: [.42, .30, .42], hills: [.55, .27, .20], hillsHaze: [.72, .45, .42], disc: 26 },
   },
   borgo: {
-    name: 'Borgo Sasso', place: 'Campagna, muretti e aria di temporale', song: 2, solo: true, verge: 2.8, wet: 0, times: [34, 36, 38.7], arcade: [24.6, 26.6, 29.6], moderna: [35.3, 37.7, 41],
+    name: 'Borgo Sasso', place: 'Campagna, muretti e aria di temporale', song: 2, solo: true, verge: 2.8, wet: 0, times: [36.1, 38.1, 40.8], arcade: [24.6, 26.6, 29.6], moderna: [35.3, 37.7, 41],
     points: [
       [0, 0, 4, 16, 'campagna', 'asfalto'], [0, 95, 5, 16], [-8, 190, 9, 15], [10, 270, 13, 15], [62, 318, 14, 15], [135, 310, 11, 15], [190, 262, 8, 15], [255, 250, 10, 15], [318, 285, 14, 15], [385, 262, 16, 15],
       [405, 190, 13, 15], [372, 125, 9, 15], [385, 50, 6, 15], [350, -15, 5, 15], [275, -30, 8, 15], [205, 5, 11, 15], [135, -5, 9, 15], [95, -65, 6, 15], [35, -80, 4, 16], [2, -50, 4, 16],

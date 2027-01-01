@@ -56,7 +56,9 @@ export const CLASSIC = {
   drag: .115, coast: .035, brake: .26, scrape: .5, // aria, freno motore, freni (velocità massime al secondo), attrito sulle pareti
   top: [52, .45],            // le auto si somigliano di più: velocità di riferimento e quota di differenza che resta
   gears: [0, .36, .64, .9, 1.16], pull: [0, .17, .19, .205, .118], // velocità massima e spinta di ogni marcia
-  surf: { asfalto: { grip: 1, speed: 1 }, sterrato: { grip: 1.03, speed: 1 }, fango: { grip: .86, speed: .96 }, neve: { grip: .64, speed: .97 }, bordo: { grip: .74, speed: .88 } },
+  // su ogni fondo l'auto si comporta come sulla neve, che resta il più scivoloso
+  surf: { asfalto: { grip: .82, speed: 1 }, sterrato: { grip: .8, speed: 1 }, fango: { grip: .74, speed: .96 }, neve: { grip: .64, speed: .97 }, bordo: { grip: .62, speed: .88 } },
+  rain: .5,                  // quanto pesa la strada bagnata: a uno, con la pioggia si scivolerebbe come sulla neve
 };
 
 // Guida arcade. L'auto segue una traiettoria (turn: rotazione della direzione di marcia) e la carrozzeria ci sta sopra di traverso come una molla.
