@@ -28,10 +28,10 @@ Velocità in centesimi della massima (146 mph).
 | Cosa | Originale | Qui (Mulo) |
 |---|---|---|
 | Da fermo a 34% / a 68% | 2,7 s / 5,1 s | 2,8 s / 5,2 s |
-| Accelerazione laterale massima | 45 m/s² su asfalto e sterrato, 36 su neve | stessa, per 1,25; sulla neve il 58% |
-| Rotazione tenuta di traverso | 1,4-1,6 rad/s | 1,39 |
+| Accelerazione laterale massima | 45 m/s² su asfalto e sterrato, 36 su neve | il 12% in meno dopo il "Quarto giro"; sulla neve il 58% |
+| Rotazione tenuta di traverso | 1,4-1,6 rad/s | 1,08, scelta voluta: vedi "Quarto giro" |
 | Traverso a sterzo pieno | 30-38°, raggiunto in 0,6-0,8 s, stabile a gas pieno | circa 40° |
-| Velocità a cui si stabilizza | 52-65% | 56% |
+| Velocità a cui si stabilizza | 52-65% | 60% |
 | Perdita in una curva veloce | 5-8% | 11% in 2 s |
 | Ritorno in linea | circa 0,5 s | 17° dopo 0,6 s, 7° dopo 1,2 s |
 | Frenata più forte | 28% al secondo | fino a 36%, con l'aria |
@@ -44,7 +44,7 @@ Aggiunti dopo, guardando come si comporta il programma originale. Direzione e pr
 - `tuck`: togliendo gas le ruote sterzano fino a 1,4 volte (nell'originale 1,6). Più di così sul telefono, dove l'auto frena da sola, si esce di traverso.
 - `counter`: controsterzando lo sterzo cresce fino a 2,5 volte, quanto più l'auto è di traverso; `most` limita l'angolo delle ruote.
 - `gravity`: vale solo per questa guida e allunga i salti. La scala metrica dell'originale non è certa: con 375 unità per metro la gravità è 17,1 m/s², con la scala delle velocità circa 14,7. Qui 14,7 per 1,25.
-- `surf.neve.grip`: 0,54. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%: qui di meno, per sentirla.
+- `surf.neve.grip`: 0,58. Nei dati la neve tiene circa il 70% dell'asfalto, nei filmati circa l'80%: qui di meno, per sentirla.
 - `loose`, `calm`, `spin`, `lock`, `key`: con i valori ricavati dai filmati l'auto sembrava sui binari. Un colpo di freccia di 0,25 s a 100 km/h dava 6° di traverso e un attimo dopo era dritta. Ora la coda cede mentre si sterza nella curva e riprende presa quando si lascia, le ruote sterzano di più e i tasti rispondono prima: 11°, 26° tenendo la freccia 0,6 s, e il rientro dura circa il doppio. Il traverso è un po' oltre i filmati: è una scelta di guida, non una misura.
 
 ### Secondo giro (29/12/2026)
@@ -64,6 +64,10 @@ Confrontando la guida con una ricostruzione semplificata dell'originale (stesse 
 ### Terzo giro (29/12/2026)
 
 Alla prova di guida scivolava ancora un po' troppo poco. Più scivolata dove l'originale ne ha di più: a bassa e media velocità, sulla neve e dopo aver lasciato lo sterzo. Freccia tenuta 0,6 s su asfalto: 19°, 27° e 36° a 60, 100 e 150 km/h; a 100 km/h il rientro dura 1,5 s invece di 1. Cambiati `tail`, `lock` (da fermi 1,1), `loose`, `calm`, `key`, `most` e la neve.
+
+### Quarto giro (1/1/2027)
+
+Alla prova di guida la guida piace, ma tiene ancora troppo la strada. Qui si va apposta oltre la misura: tenuta (`grip`) da 34,7 a 30,5 e coda più scivolosa sotto sterzo (`loose`, `tail`, `calm`). Le ruote sterzano di più (`lock`), così l'auto entra in curva con la stessa prontezza. Di traverso a gas pieno il Mulo gira a 1,08 rad/s invece di 1,38 e la curva si allarga di circa il 40%: bisogna alzare il gas o frenare prima. Il rientro resta sotto i 2 s a 100 km/h. Tempi delle medaglie allungati da 0,3 a 2,5 s secondo la pista.
 
 ## Stimato
 
