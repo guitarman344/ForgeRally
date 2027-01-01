@@ -15,6 +15,7 @@ JavaScript a moduli ES, senza compilazione. Three.js 0.187.0 è in `lib/`. Tutto
 - `js/main.js`: avvio, cambio circuito (`setStage`), ciclo di gioco, telecamere, menu, campionato. `js/hud.js`, `js/input.js` (tastiera, gamepad, vibrazione), `js/touch.js`: schermo e comandi. `js/nav.js`: menu col gamepad; una schermata nuova va aggiunta a `ROOTS`.
 - `js/scene.js`, `props.js`, `plants.js`, `textures.js`, `car-model.js`, `car-view.js`, `gfx.js`: grafica, generata dal codice. Fanno eccezione le foglie in `img/` (foto CC0 lavorate con `tools/rami.py`): se mancano, si dipingono.
 - `js/borgo.js`: edifici a bordo strada. Che cosa sta ai lati della strada in ogni ambiente (sponde, muri, steccati, alberi vicini, edifici) si sceglie in `ZONES`, `scene.js`.
+- `js/luoghi.js`: scenografie dei luoghi speciali (risaie, lanterne e picchi; lava e vulcano; container, gru e navi). Lavora solo negli ambienti `risaia`, `vulcano`, `porto` e `molo`: gli altri circuiti non la pagano.
 - `js/synth.js` (suoni), `js/music.js` (musica), `js/audio.js` (mix): audio, generato dal codice.
 - `js/replay.js`, `tv.js`, `tv-ui.js`: replay.
 - `js/lobby.js` (stanza), `js/net.js` (collegamento e orologio comune), `js/sync.js` (stato delle auto in rete), `server/` (server Node): gare con gli amici.

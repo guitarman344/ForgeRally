@@ -5,7 +5,7 @@ import { createCarModel, lights } from './car-model.js';
 import { DT } from './physics.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, ease = (r, dt) => 1 - Math.exp(-r * dt), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = n => (Math.random() - .5) * n;
-const CLOD = { sterrato: 0x6b4426, fango: 0x2b1c12, neve: 0xffffff, bordo: 0x4a3d22 }, EDGE = { canyon: 0xc49a6c, bosco: 0x5f5236, neve: 0xf2f7ff, campagna: 0x8f8a5a, macchia: 0xc8b083, mare: 0xd2c19a }, MUD = { sterrato: new THREE.Color(.24, .145, .08), fango: new THREE.Color(.085, .052, .033), neve: new THREE.Color(.80, .86, .95), bordo: new THREE.Color(.20, .16, .09) };
+const CLOD = { sterrato: 0x6b4426, fango: 0x2b1c12, neve: 0xffffff, bordo: 0x4a3d22 }, EDGE = { canyon: 0xc49a6c, bosco: 0x5f5236, neve: 0xf2f7ff, campagna: 0x8f8a5a, macchia: 0xc8b083, mare: 0xd2c19a, risaia: 0xa98a5c, vulcano: 0x4a4241, porto: 0x8c8377, molo: 0x8c8377 }, MUD = { sterrato: new THREE.Color(.24, .145, .08), fango: new THREE.Color(.085, .052, .033), neve: new THREE.Color(.80, .86, .95), bordo: new THREE.Color(.20, .16, .09) };
 
 const levelOf = c => c.drift ? ARCADE.charge.filter(t => c.charge >= t).length : 0, HUE = LEVELS.map(h => new THREE.Color(h)), GAS = new THREE.Color(.31, .56, 1), GOLD = new THREE.Color(1, .55, .1);
 
